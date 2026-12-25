@@ -24,7 +24,12 @@ function show(entries) {
     line.insertAdjacentHTML('beforeend', '<label>When<select required><option value="">Choose day</option><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="earlier">Earlier</option></select></label><button type="button" class="light">Remove</button>');
     line.querySelector('select').value = entry.day === 'unknown' ? '' : entry.day ?? 'today';
     if (!amount.value) amount.placeholder='Enter amount';
-    line.querySelector('button').onclick=()=>{
+    const remove=line.querySelector('button');
+    remove.replaceChildren(el('remove').content.cloneNode(true));
+    const nameRemove=()=>remove.setAttribute('aria-label','Remove '+label.value);
+    label.oninput=nameRemove;
+    nameRemove();
+    remove.onclick=()=>{
       line.remove();
       if(!rows.children.length) reset();
       else el('review').oninput();
@@ -82,8 +87,10 @@ el('review').onsubmit = e => {
   run(async()=>{
     const r = await send('/review',{limit:el('limit').value,entries});
     const meter=el('meter');
-    meter.max=Number(el('limit').value);
-    meter.value=Number(r.total);
+    const percent=100*Number(r.total)/Number(el('limit').value);
+    meter.style.setProperty('--used',Math.min(percent,100)+'%');
+    meter.style.setProperty('--ink',r.status==='over'?'#ffae84':'#c8f497');
+    meter.textContent=percent>999?'999%+':percent.toFixed(0)+'%';
     meter.hidden=false;
     el('result').textContent='Today ₹'+r.total+' · '+(r.status==='at limit'?'At limit':'₹'+r.difference+' '+r.status);
   });
@@ -100,18 +107,57 @@ mic.onclick=async()=>{
     recorder.onstop=()=>{
       clearTimeout(clock);
       stream.getTracks().forEach(t=>t.stop());
-      mic.textContent='Record up to 20 seconds';
+      stopDisplay();
       reset();note.value='';
       const body=new FormData();
       body.append('file',new Blob(chunks,{type:recorder.mimeType.split(';')[0]}),'note');
       body.append('language',el('lang').value);
       run(async()=>{note.value=(await send('/transcribe',body)).text;});
     };
-    recorder.start();mic.disabled=false;mic.textContent='Stop and transcribe';
+    recorder.start();mic.disabled=false;startDisplay();
     statusBox.textContent='Recording…';
     clock=setTimeout(()=>{if(recorder.state==='recording')recorder.stop()},20000);
   }catch{
+    stopDisplay();
     stream?.getTracks().forEach(t=>t.stop());
     busy(false);statusBox.textContent='Microphone unavailable. Allow access in Chrome or type your statement.';
   }
 };
+
+const pen=document.querySelector('canvas').getContext('2d');
+let context,frame;
+function draw(samples){
+  pen.clearRect(0,0,640,110);
+  pen.fillStyle='#caf89e';
+  for(let i=0;i<64;i++){
+    const height=samples?Math.min(106,4+Math.abs(samples[i*4]-128)*2):
+      5+Math.pow(Math.sin(i*.38),2)*Math.sin(i*Math.PI/64)*58;
+    pen.fillRect(i*10+2,55-height/2,5,height);
+  }
+}
+function startDisplay(){
+  mic.classList.add('live');
+  el('caption').textContent='Stop and transcribe';
+  try{
+    context=new AudioContext();
+    const analyser=context.createAnalyser();
+    analyser.fftSize=256;
+    context.createMediaStreamSource(stream).connect(analyser);
+    const data=new Uint8Array(256);
+    function paint(){
+      analyser.getByteTimeDomainData(data);
+      draw(data);
+      frame=requestAnimationFrame(paint);
+    }
+    paint();
+  }catch{ /* Recording remains available without the visualizer. */ }
+}
+function stopDisplay(){
+  mic.classList.remove('live');
+  el('caption').textContent='Record up to 20 seconds';
+  cancelAnimationFrame(frame);
+  context?.close().catch(()=>{});
+  context=null;
+  draw();
+}
+draw();
