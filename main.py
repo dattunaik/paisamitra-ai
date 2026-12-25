@@ -141,3 +141,20 @@ def review(body: Review):
     left = body.limit - total
     return {"total": f"{total:.2f}", "difference": f"{abs(left):.2f}",
             "status": "remaining" if left > 0 else "over" if left < 0 else "at limit"}
+
+
+class Scenario(Review):
+    price: Decimal = Field(gt=0, max_digits=10, decimal_places=2)
+    reserve: Decimal = Field(ge=0, max_digits=10, decimal_places=2)
+
+
+@app.post("/scenario")
+def scenario(body: Scenario):
+    spent = Decimal(review(body)["total"])
+    available = body.limit - spent
+    after = available - body.price
+    cap = max(Decimal(0), available - body.reserve)
+    return {key: f"{value:.2f}" for key, value in {
+        "available": available, "after": after, "cap": cap,
+        "shortfall": max(Decimal(0), body.reserve - after)
+    }.items()}

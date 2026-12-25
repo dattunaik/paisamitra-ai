@@ -116,6 +116,19 @@
 </button></form>
 <small>Only rows marked Today count. This check resets when you refresh.</small>
 </section></div>
+<section id="plan" hidden>
+<div class="line"><h2>Before you spend</h2><small>Preview only</small></div>
+<p>Try a purchase without changing today’s expenses. How much would you like to keep aside?</p>
+<form id="scenario">
+<label>Purchase price (₹)<input type="number" id="price" required min="0.01" step="0.01" placeholder="350"></label>
+<label>Keep aside (₹)<input type="number" id="reserve" required min="0" step="0.01" value="50"></label>
+<button id="ask" type="button">Speak a price</button>
+<button id="preview">Check purchase</button>
+</form>
+<small id="heard"></small>
+<div id="projection" role="status"></div>
+<small>Based on today’s reviewed entries only. Voice uses the selected language and sends audio to Sarvam.</small>
+</section>
 <p id="status" role="alert"></p></main>
 <template id="remove"><svg aria-hidden="true"
   class="lucide lucide-trash-2"

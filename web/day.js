@@ -5,7 +5,16 @@ function busy(on) {
   document.querySelectorAll('input,textarea,button,select').forEach(node => node.disabled = on);
   el('calculate').disabled = on || !rows.children.length;
 }
+let reviewed;
+function invalidate(){
+  reviewed=null;
+  el('plan').hidden=true;
+  el('projection').textContent='';
+  el('heard').textContent='';
+  el('scenario').reset();
+}
 function reset() {
+  invalidate();
   el('meter').hidden=true;
   rows.replaceChildren();
   el('calculate').disabled = true;
@@ -76,7 +85,7 @@ el('extract').onclick = () => {
     show((await send('/extract',{text:note.value})).entries);
   });
 };
-el('review').oninput=()=>{el('meter').hidden=true;el('result').textContent='Recalculate after editing.';};
+el('review').oninput=()=>{invalidate();el('meter').hidden=true;el('result').textContent='Recalculate after editing.';};
 el('review').onsubmit = e => {
   e.preventDefault();
   if(!rows.children.length)return;
@@ -85,7 +94,11 @@ el('review').onsubmit = e => {
     return {day:line.querySelector("select").value,label:label.value,rupees:amount.value};
   });
   run(async()=>{
-    const r = await send('/review',{limit:el('limit').value,entries});
+    invalidate();
+    const snapshot={limit:el('limit').value,entries};
+    const r=await send('/review',snapshot);
+    reviewed=snapshot;
+    el('plan').hidden=false;
     const meter=el('meter');
     const percent=100*Number(r.total)/Number(el('limit').value);
     meter.style.setProperty('--used',Math.min(percent,100)+'%');
@@ -96,7 +109,10 @@ el('review').onsubmit = e => {
   });
 };
 const mic=el('mic');
-mic.onclick=async()=>{
+mic.onclick=()=>record(mic);
+el('ask').onclick=()=>record(el('ask'));
+async function record(trigger){
+  const planning=trigger!==mic;
   if(recorder?.state==='recording'){recorder.stop();return;}
   busy(true);
   try{
@@ -108,13 +124,30 @@ mic.onclick=async()=>{
       clearTimeout(clock);
       stream.getTracks().forEach(t=>t.stop());
       stopDisplay();
-      reset();note.value='';
+      trigger.disabled=true;
+      el('ask').textContent='Speak a price';
+      if(!planning){reset();note.value='';}
       const body=new FormData();
       body.append('file',new Blob(chunks,{type:recorder.mimeType.split(';')[0]}),'note');
       body.append('language',el('lang').value);
-      run(async()=>{note.value=(await send('/transcribe',body)).text;});
+      run(async()=>{
+        const transcript=(await send('/transcribe',body)).text;
+        if(!planning){note.value=transcript;return;}
+        const {suggestion}=await send('/normalize',{text:transcript});
+        const prices=suggestion.match(/[0-9]+(?:[.][0-9]+)?/g)||[];
+        const valid=prices.length===1 && !/[-−]/.test(suggestion);
+        el('price').value=valid?prices[0]:'';
+        el('heard').textContent='Heard “'+transcript+'”. '+(valid?'Verify the price before checking.':'Enter one price manually.');
+      });
     };
-    recorder.start();mic.disabled=false;startDisplay();
+    recorder.start();
+    trigger.disabled=false;
+    if(planning){
+      trigger.textContent='Stop and transcribe';
+      el('price').value='';
+      el('projection').textContent='';
+      el('heard').textContent='';
+    }else startDisplay();
     statusBox.textContent='Recording…';
     clock=setTimeout(()=>{if(recorder.state==='recording')recorder.stop()},20000);
   }catch{
@@ -161,3 +194,21 @@ function stopDisplay(){
   draw();
 }
 draw();
+
+el('scenario').oninput=()=>{el('projection').textContent='';};
+el('scenario').onsubmit=e=>{
+  e.preventDefault();
+  if(!reviewed)return;
+  el('projection').textContent='';
+  run(async()=>{
+    const r=await send('/scenario',{...reviewed,price:el('price').value,reserve:el('reserve').value});
+    const money=n=>'₹'+Math.abs(Number(n)).toFixed(2);
+    const result=el('projection');
+    result.classList.toggle('warning',Number(r.shortfall)>0);
+    const outcome=Number(r.after)<0?money(r.after)+' over today’s limit':money(r.after)+' left today';
+    const option=Number(r.available)<Number(el('reserve').value)
+      ?'Your remaining budget is already below your reserve.'
+      :'To keep '+money(el('reserve').value)+' aside, spend up to '+money(r.cap)+'.';
+    result.textContent=outcome+'. '+option;
+  });
+};
