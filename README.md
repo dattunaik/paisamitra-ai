@@ -1,46 +1,43 @@
-# PaisaMitra · Daily spend check
+# PaisaMitra AI
 
-**If my daily limit is ₹1,000 and I spend ₹500 on petrol and ₹200 on lunch, what is left?**
+**Can I spend ₹288 on dinner and still leave ₹50 for the ride home?**
 
-Speak in Telugu, Hindi or English, check the transcript, review each amount, and compare the expenses with a daily limit. The answer for this example is **₹300 remaining**. This is a single-session prototype for the Save More Money track. No expense history or bank connection is needed.
+With a ₹1,000 daily limit and ₹200 already spent, the answer is yes. Dinner would leave ₹512. The most you could spend while protecting ₹50 is ₹750.
 
-![Fictional local example, with no cloud calls](docs/local-example.png)
+PaisaMitra is a voice-first daily budget prototype for the **Save More Money** track of the Sarvam Year-End Hackathon. Speak in Telugu, Hindi or English, correct the expense list, then try a purchase before committing to it.
 
-## Quick start on Windows
+![Purchase preview using fictional expenses](docs/before-spending.png)
 
-From the repository root, with Python 3.11 or 3.12 installed, run in PowerShell
+## Try it locally
+
+Use Python 3.11 and PowerShell from the repository root.
 
 ```powershell
 py -3.11 -m venv venv
 .\venv\Scripts\python.exe -m pip install -r requirements.txt
 .\venv\Scripts\python.exe -m unittest discover -s tests -v
-if (!(Test-Path .env)) { Copy-Item .env.example .env }
 .\venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8000
 ```
 
-Open [the local app](http://127.0.0.1:8000/) in Chrome. Choose **Try the local example** and then **Check remaining money**. This path uses a fixed sample and the Python calculator. It makes no Sarvam calls.
+Open [PaisaMitra](http://127.0.0.1:8000). Choose **Try local example** and **Check remaining money**. The ₹700 sample leaves ₹300. In **Before you spend**, enter ₹350 and keep ₹50 aside. The purchase exceeds the daily limit by ₹50. Change it to ₹250 to leave exactly ₹50. Both previews keep the original ₹300 available. This path needs no API key.
 
-## Live voice test
+## Try voice
 
-Set SARVAM_API_KEY in your private .env file and restart the server. Choose Telugu, allow the microphone, then record
+Copy .env.example to .env if the latter is missing. Set SARVAM_API_KEY privately, restart the server and allow microphone access. Use fictional data. Stopping a recording sends audio to Sarvam. Extraction sends text. Live requests may consume credits.
 
-> ఈరోజు పెట్రోల్ కి 500 రూపాయలు, భోజనానికి 200 రూపాయలు ఖర్చు చేశాను.
+> నిన్న అమెజాన్ లో 500 స్పెండ్ చేశాను. టుడే లంచ్ కి 150 అండ్ పెట్రోల్ కి దోసో స్పెండ్ చేశాను.
 
-Stop, correct the transcript if needed, select **Find expenses with Sarvam**, verify the two amounts and choose **Check remaining money**. You can type a mixed-language statement directly. Do not assume transcription or extraction is error-free.
+Review the transcript, confirm suggested substitutions and verify each day and amount. Yesterday’s Amazon purchase stays visible. Only lunch and petrol count today. With a ₹1,000 limit the expected remainder is ₹650. If a price is unclear, enter it manually.
 
-| Operation | Implementation |
+## How it works
+
+| Stage | Implementation |
 |---|---|
-| Record up to 20 seconds | Browser MediaRecorder |
-| Transcribe a short clip | Sarvam Saaras v4 |
-| Extract a list of expenses | Sarvam 105B Conversations via V2 chat completions |
-| Validate and calculate | FastAPI, Pydantic and Python Decimal |
+| Voice | Browser MediaRecorder captures up to 20 seconds. Sarvam Saaras v4 transcribes the clip. |
+| Interpretation | Selected number phrases get a confirmation step. Sarvam 105B Conversations extracts expense rows. |
+| Review | FastAPI and Pydantic validate the edited rows. Decimal arithmetic counts Today only. |
+| Preview | The spending cap is the available amount minus the chosen reserve, floored at zero. A preview never adds a transaction. |
 
-Audio and statements sent for live processing may use credits. The application does not store a ledger. Avoid real personal data. API access, network and credits are required for live calls. Keep this development server on localhost. This prototype lacks public-hosting controls such as authentication and rate limits.
+The reserve is a planning target. No money moves. This local demo has no login, persistent ledger or bank connection. A refresh clears the session. Day labels and amounts can be wrong, so check them before calculating.
 
-## Reviewing mixed-language notes
-
-Confirm suggested number substitutions before extraction. Cancel to edit the original wording. The phrase list is limited and context matters. Check every amount and day before calculating. Remove unwanted rows. Yesterday and Earlier stay visible but are excluded from today's total. Day labels are relative to this session. Missing amounts and unknown days require manual entry.
-
-[Day 1 progress](docs/build-log/2026-12-25.md) · [Manual checks](docs/CHECKS.md)
-
-An earlier prototype and starter files predate the event. The December 25 log distinguishes the baseline from the changes made during testing.
+[Day 1 log](docs/build-log/README.md) · [Local example](docs/local-example.png) · [API explorer](http://127.0.0.1:8000/docs) · [Lucide license](web/LUCIDE-LICENSE.txt)
