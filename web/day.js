@@ -6,6 +6,7 @@ function busy(on) {
   el('calculate').disabled = on || !rows.children.length;
 }
 function reset() {
+  el('meter').hidden=true;
   rows.replaceChildren();
   el('calculate').disabled = true;
   el('result').textContent = 'Check your statement before extracting.';
@@ -20,6 +21,14 @@ function show(entries) {
     const [label,amount] = line.querySelectorAll('input');
     label.value = entry.label;
     amount.value = entry.rupees ?? '';
+    line.insertAdjacentHTML('beforeend', '<label>When<select required><option value="">Choose day</option><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="earlier">Earlier</option></select></label><button type="button" class="light">Remove</button>');
+    line.querySelector('select').value = entry.day === 'unknown' ? '' : entry.day ?? 'today';
+    if (!amount.value) amount.placeholder='Enter amount';
+    line.querySelector('button').onclick=()=>{
+      line.remove();
+      if(!rows.children.length) reset();
+      else el('review').oninput();
+    };
     rows.append(line);
   }
   el('result').textContent = 'Check each row. Fill in any missing amounts.';
@@ -49,19 +58,34 @@ el('sample').onclick = () => {
 el('extract').onclick = () => {
   if (!note.value.trim()) {statusBox.textContent='Record or type a statement first.';return;}
   reset();
-  run(async()=>show((await send('/extract',{text:note.value})).entries));
+  run(async()=>{
+    const text=note.value.trim();
+    const {suggestion}=await send('/normalize',{text});
+    if(suggestion!==text){
+      if(!confirm('Check the suggested amounts before sending to Sarvam. Cancel to edit.\n\n'+suggestion)){
+        el('result').textContent='Edit the transcript and try again.';
+        return;
+      }
+      note.value=suggestion;
+    }
+    show((await send('/extract',{text:note.value})).entries);
+  });
 };
-el('review').oninput=()=>el('result').textContent='Recalculate after editing.';
+el('review').oninput=()=>{el('meter').hidden=true;el('result').textContent='Recalculate after editing.';};
 el('review').onsubmit = e => {
   e.preventDefault();
   if(!rows.children.length)return;
   const entries = Array.from(rows.children,line=>{
     const [label,amount] = line.querySelectorAll('input');
-    return {label:label.value,rupees:amount.value};
+    return {day:line.querySelector("select").value,label:label.value,rupees:amount.value};
   });
   run(async()=>{
     const r = await send('/review',{limit:el('limit').value,entries});
-    el('result').textContent='Spent ₹'+r.total+' · '+(r.status==='at limit'?'At limit':'₹'+r.difference+' '+r.status);
+    const meter=el('meter');
+    meter.max=Number(el('limit').value);
+    meter.value=Number(r.total);
+    meter.hidden=false;
+    el('result').textContent='Today ₹'+r.total+' · '+(r.status==='at limit'?'At limit':'₹'+r.difference+' '+r.status);
   });
 };
 const mic=el('mic');

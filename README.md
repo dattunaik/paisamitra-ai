@@ -37,8 +37,10 @@ Stop, correct the transcript if needed, select **Find expenses with Sarvam**, ve
 
 Audio and statements sent for live processing may use credits. The application does not store a ledger. Avoid real personal data. API access, network and credits are required for live calls. Keep this development server on localhost. This prototype lacks public-hosting controls such as authentication and rate limits.
 
-## Project history
+## Reviewing mixed-language notes
 
-This independent implementation was prepared with AI assistance on 24 December 2026 as a reference for the 25 December session. Earlier PaisaMitra prototypes existed separately. The reference contains no Phase 7 source tree or saved records. Only use this baseline if allowed by the organizers. Actual event work should be identified in the [build log](docs/build-log/) with evidence.
+Confirm suggested number substitutions before extraction. Cancel to edit the original wording. The phrase list is limited and context matters. Check every amount and day before calculating. Remove unwanted rows. Yesterday and Earlier stay visible but are excluded from today's total. Day labels are relative to this session. Missing amounts and unknown days require manual entry.
 
-[Manual checks](docs/CHECKS.md) · [Sarvam speech API](https://docs.sarvam.ai/api/api-guides-tutorials/speech-to-text/rest-api) · [Chat API](https://docs.sarvam.ai/api/token-factory/chat-completions)
+[Day 1 progress](docs/build-log/2026-12-25.md) · [Manual checks](docs/CHECKS.md)
+
+An earlier prototype and starter files predate the event. The December 25 log distinguishes the baseline from the changes made during testing.
