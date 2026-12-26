@@ -105,7 +105,7 @@ el('review').onsubmit = e => {
     const meter=el('meter');
     const percent=100*Number(r.total)/Number(el('limit').value);
     meter.style.setProperty('--used',Math.min(percent,100)+'%');
-    meter.style.setProperty('--ink',r.status==='over'?'#ffae84':'#c8f497');
+    meter.style.setProperty('--inkGauge',r.status==='over'?'#ffae84':'#c8f497');
     meter.textContent=percent>999?'999%+':percent.toFixed(0)+'%';
     meter.hidden=false;
     el('result').textContent=(book.name?'Saved + draft ₹':'Today ₹')+r.total+' · '+(r.status==='at limit'?'At limit':'₹'+r.difference+' '+r.status);
@@ -164,7 +164,7 @@ const pen=document.querySelector('canvas').getContext('2d');
 let context,frame;
 function draw(samples){
   pen.clearRect(0,0,640,110);
-  pen.fillStyle='#caf89e';
+  pen.fillStyle='#ffac73';
   for(let i=0;i<64;i++){
     const height=samples?Math.min(106,4+Math.abs(samples[i*4]-128)*2):
       5+Math.pow(Math.sin(i*.38),2)*Math.sin(i*Math.PI/64)*58;

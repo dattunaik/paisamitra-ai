@@ -24,40 +24,9 @@ function node(tag,value){
 }
 function dashboard(){
   const {daily,month,week,groups}=analyse(book.items,book.date);
-  el('insights').hidden=false;
-  el('insights').open=book.items.length>0;
-  const today=daily.get(book.date), limit=Math.round(Number(book.limit)*100);
-  for(const [label,value] of [['Today',today],['Last 7 days',week],['Month to date',month]]){
-    const card=node('div',label);
-    card.append(node('strong',inr(value)));
-    el('metrics').append(card);
-  }
-  const peak=Math.max(...daily.values(),1);
-  for(const [date,n] of daily){
-    const button=node('button','');
-    const bar=node('i','');
-    bar.style.height=Math.max(2,n/peak*84)+'px';
-    button.append(bar,node('span',date.slice(-2)));
-    button.title=date+' · '+inr(n);
-    button.setAttribute('aria-label',button.title);
-    button.onclick=()=>{
-      for(const other of el('bars').children)other.classList.toggle('chosen',other===button);
-      el('dayInfo').textContent=button.title+' · '+book.items.filter(x=>x.day===date).length+' entries';
-    };
-    el('bars').append(button);
-  }
+  drawOverview(daily,month,week,groups);
   el('basis').add(new Option('All spending',week));
-  for(const [cat,n] of groups){
-    const line=node('div',cat);
-    line.append(node('b',inr(n)));
-    const meter=node('progress','');
-    meter.max=week;meter.value=n;
-    meter.setAttribute('aria-label',cat);
-    el('mix').append(line,meter);
-    el('basis').add(new Option(cat,n));
-  }
-  el('finding').textContent=week?groups[0][0]+' accounts for '+Math.round(groups[0][1]*100/week)+'% of recorded spending over 7 days. Today is '+inr(Math.abs(limit-today))+(today>limit?' over budget.':' within budget.'):
-    'Confirm an expense to see your breakdown.';
+  for(const [cat,n] of groups)el('basis').add(new Option(cat,n));
   function update(){
     const pct=Number(el('cut').value), n=Number(el('basis').value);
     el('rate').textContent=pct+'%';

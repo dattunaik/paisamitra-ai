@@ -55,3 +55,9 @@ Choose **Sign in or join**, enter a local demo name and a unique demo password o
 Sign in and open **Spending dashboard**. Tap a bar for the day's total. Choose a category and adjust the reduction slider to model a change in spending. **Saved expenses** lets you find, correct and delete entries. [Calculation and test guide](docs/build-log/2026-12-26-dashboard.md)
 
 ![Dashboard with sample spending](docs/insights.png)
+
+## Voice Coach
+
+Sign in, choose English, తెలుగు or हिन्दी and tap a quick topic. Ask by text or record a question, review the transcript and choose Ask. Hear with Bulbul requests spoken playback. [Capabilities, privacy and test steps](docs/build-log/2026-12-26-coach.md)
+
+![Sample account with ₹300 remaining](docs/coach.png)

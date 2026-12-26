@@ -18,7 +18,7 @@ el('access').onsubmit=e=>{
 };
 el('toggle').onclick=()=>{
   if(book.name)change('/logout',{});
-  else el('access').hidden=!el('access').hidden;
+  else el('login').hidden=!el('login').hidden;
 };
 el('save').onclick=()=>{
   if(!reviewed||!book.name)return;
@@ -32,17 +32,20 @@ el('save').onclick=()=>{
 };
 function renderBook(){
   el('book').hidden=false;
-  if(!book.name)return;
-  el('identity').textContent=book.name+' · ₹'+book.spent+' spent today';
+  if(!book.name){switchView('capture');return;}
+  el('identity').textContent=book.name;
   el('toggle').textContent='Sign out';
   el('limit').value=book.limit;
   el('hint').textContent=book.date+' IST · ₹'+Math.abs(Number(book.left)).toFixed(2)+
     (Number(book.left)<0?' over limit':' remaining')+' · ₹'+book.limit+' daily limit';
   el('history').hidden=false;
-  el('history').querySelector('summary').textContent='Saved expenses ('+book.items.length+')';
+  el('history').querySelector('h2').textContent='Saved expenses ('+book.items.length+')';
   dashboard();
+  switchView('overview');
+  el("voiceCoach").hidden=false;
   reviewed={entries:[],limit:book.limit,saved:book.spent};
   el('plan').hidden=false;
   el('result').textContent='Add new expenses only. Saved spending is included.';
 }
+switchView('capture');
 run(async()=>{book=await journal('');renderBook();});
