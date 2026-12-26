@@ -6,6 +6,8 @@ from pathlib import Path
 from typing import Literal
 
 import httpx
+import coach
+from fastapi import Request, Response
 from dotenv import load_dotenv
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse
@@ -162,3 +164,8 @@ def scenario(body: Scenario):
         "available": available, "after": after, "cap": cap,
         "shortfall": max(Decimal(0), body.reserve - after)
     }.items()}
+
+
+@app.post("/journal/coach")
+def voice_coach(body: coach.Query, request: Request, response: Response):
+    return coach.handle(body,request,response,sarvam)
