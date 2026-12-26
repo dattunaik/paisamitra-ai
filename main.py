@@ -1,4 +1,4 @@
-"""Local demonstration: voice note to editable spending check. No persistence."""
+"""Local demonstration: voice note to editable spending check. Optional local journal."""
 import os
 import re
 from decimal import Decimal
@@ -15,7 +15,9 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 ROOT = Path(__file__).resolve().parent
 load_dotenv(ROOT / ".env")
-app = FastAPI(title="PaisaMitra | Day 1")
+app = FastAPI(title="PaisaMitra | Day 2")
+from journal import router
+app.include_router(router)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"])
 app.mount("/web", StaticFiles(directory=ROOT / "web"), name="web")
 
@@ -39,6 +41,7 @@ class Draft(Schema):
 
 
 class Review(Draft):
+    saved: Decimal = Field(default=Decimal(0), ge=0, max_digits=18, decimal_places=2)
     limit: Decimal = Field(gt=0, max_digits=10, decimal_places=2)
 
 
@@ -137,13 +140,14 @@ def review(body: Review):
         raise HTTPException(422, "Fill in all missing amounts.")
     if any(item.day == "unknown" for item in body.entries):
         raise HTTPException(422, "Choose a day for each expense.")
-    total = sum((item.rupees for item in body.entries if item.day == "today"), Decimal(0))
+    total = body.saved + sum((item.rupees for item in body.entries if item.day == "today"), Decimal(0))
     left = body.limit - total
     return {"total": f"{total:.2f}", "difference": f"{abs(left):.2f}",
             "status": "remaining" if left > 0 else "over" if left < 0 else "at limit"}
 
 
 class Scenario(Review):
+    entries: list[Purchase] = Field(max_length=15)
     price: Decimal = Field(gt=0, max_digits=10, decimal_places=2)
     reserve: Decimal = Field(ge=0, max_digits=10, decimal_places=2)
 

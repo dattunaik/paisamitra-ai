@@ -5,9 +5,10 @@ function busy(on) {
   document.querySelectorAll('input,textarea,button,select').forEach(node => node.disabled = on);
   el('calculate').disabled = on || !rows.children.length;
 }
-let reviewed;
+let reviewed, book={};
 function invalidate(){
   reviewed=null;
+  el('save').hidden=true;
   el('plan').hidden=true;
   el('projection').textContent='';
   el('heard').textContent='';
@@ -63,10 +64,10 @@ async function run(job) {
   finally {busy(false);}
 }
 note.oninput = reset;
-el('clear').onclick = () => {note.value='';el('limit').value='1000';reset();};
+el('clear').onclick = () => {note.value='';el('limit').value=book.limit||'1000';reset();};
 el('sample').onclick = () => {
   note.value='Local example · Petrol ₹500 and lunch ₹200';
-  el('limit').value='1000';
+  el('limit').value=book.limit||'1000';
   show([{label:'Petrol',rupees:500},{label:'Lunch',rupees:200}]);
 };
 el('extract').onclick = () => {
@@ -95,9 +96,11 @@ el('review').onsubmit = e => {
   });
   run(async()=>{
     invalidate();
-    const snapshot={limit:el('limit').value,entries};
+    const snapshot={limit:el('limit').value,entries,saved:book.spent||'0'};
     const r=await send('/review',snapshot);
     reviewed=snapshot;
+    el('save').hidden=!book.name;
+    if(book.name)el('save').textContent='Confirm and save '+entries.length+' new expense(s)';
     el('plan').hidden=false;
     const meter=el('meter');
     const percent=100*Number(r.total)/Number(el('limit').value);
@@ -105,7 +108,7 @@ el('review').onsubmit = e => {
     meter.style.setProperty('--ink',r.status==='over'?'#ffae84':'#c8f497');
     meter.textContent=percent>999?'999%+':percent.toFixed(0)+'%';
     meter.hidden=false;
-    el('result').textContent='Today ₹'+r.total+' · '+(r.status==='at limit'?'At limit':'₹'+r.difference+' '+r.status);
+    el('result').textContent=(book.name?'Saved + draft ₹':'Today ₹')+r.total+' · '+(r.status==='at limit'?'At limit':'₹'+r.difference+' '+r.status);
   });
 };
 const mic=el('mic');

@@ -38,6 +38,14 @@ Review the transcript, confirm suggested substitutions and verify each day and a
 | Review | FastAPI and Pydantic validate the edited rows. Decimal arithmetic counts Today only. |
 | Preview | The spending cap is the available amount minus the chosen reserve, floored at zero. A preview never adds a transaction. |
 
-The reserve is a planning target. No money moves. This local demo has no login, persistent ledger or bank connection. A refresh clears the session. Day labels and amounts can be wrong, so check them before calculating.
+The reserve is a planning target. No money moves. Guests preview only. Signed-in users can explicitly save to a local SQLite journal. Refresh discards drafts. There is no bank connection. Day labels and amounts can be wrong, so check them before calculating.
 
 [Day 1 log](docs/build-log/README.md) · [Local example](docs/local-example.png) · [API explorer](http://127.0.0.1:8000/docs) · [Lucide license](web/LUCIDE-LICENSE.txt)
+
+## Day 2 · A journal that remembers
+
+Choose **Sign in or join**, enter a local demo name and a unique demo password of 12–128 characters, and select **Create account**. Add only new purchases. Check the amounts and days, then **Confirm and save**. The daily limit is saved with the batch. Open **Saved expenses** to delete a mistaken entry and enter a corrected one. The default limit carries forward each day. Only today's confirmed expenses count against it.
+
+![Local journal example](docs/journal.png)
+
+[December 26 build notes and limitations](docs/build-log/2026-12-26.md)

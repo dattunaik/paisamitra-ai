@@ -20,6 +20,16 @@
 <main>
 <h1>How much is left <em>today?</em></h1>
 <p>Speak naturally in Telugu, Hindi or English. Review the numbers before you count them.</p>
+<section id="book" hidden>
+<div class="line"><h2 id="identity">Guest preview</h2><button id="toggle">Sign in or join</button></div>
+<form id="access" hidden>
+<label>Local username<input id="username" autocomplete="username" pattern="[A-Za-z0-9_]{3,30}" placeholder="e.g. demo_26" required></label>
+<label>Password · 12+ characters<input id="password" autocomplete="current-password" type="password" minlength="12" maxlength="128" required></label>
+<button value="login">Sign in</button><button value="register">Create account</button>
+</form>
+<small id="hint">Sign in to keep a journal on this computer. Use fictional expenses and a unique demo password.</small>
+<details id="history" hidden><summary>Saved expenses</summary><div id="records"></div></details>
+</section>
 <div class="grid">
 <section>
 <div class="line"><h2>Voice note</h2><select id="lang" aria-label="Speech language"><option value="unknown">Auto detect</option><option value="te-IN">తెలుగు</option><option value="hi-IN">हिन्दी</option><option value="en-IN">English</option></select></div>
@@ -114,7 +124,8 @@
   <path d="m12 5 7 7-7 7" />
 </svg>
 </button></form>
-<small>Only rows marked Today count. This check resets when you refresh.</small>
+<button id="save" hidden>Confirm and save</button>
+<small>Only Today counts. Refresh clears unsaved changes.</small>
 </section></div>
 <section id="plan" hidden>
 <div class="line"><h2>Before you spend</h2><small>Preview only</small></div>
@@ -149,4 +160,4 @@
   <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
 </svg>
 </template>
-<script src="/web/day.js"></script></html>
+<script src="/web/day.js"></script><script src="/web/book.js"></script></html>

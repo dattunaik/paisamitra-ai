@@ -52,3 +52,18 @@ label{font-size:14px;font-weight:600;min-width:0}
 #projection.warning:not(:empty){background:#ffe6cf;color:#773313}
 @media(max-width:850px){#scenario{grid-template-columns:1fr 1fr}}
 @media(max-width:450px){#scenario{grid-template-columns:1fr}}
+
+[hidden]{display:none!important}
+#book{margin-bottom:18px;padding:16px 22px;background:#e9f4e2}
+#book button{width:auto;min-height:42px}
+#book .line{flex-wrap:wrap;overflow-wrap:anywhere}
+#book small{margin-top:5px}
+#book h2{font-size:18px;max-width:100%}
+#access{display:flex;align-items:end;flex-wrap:wrap;gap:12px;margin-top:14px}
+#access label{flex:1 1 185px}
+#history{margin-top:12px}
+summary{cursor:pointer;font-weight:600}
+#records{max-height:250px;overflow:auto}
+#records .line{padding:8px;border-bottom:1px solid #c6d6c1}
+#records button{color:#853e21;background:white}
+#save{margin-top:10px;background:#caf495;color:#14392f}
