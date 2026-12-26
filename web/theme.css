@@ -67,3 +67,28 @@ summary{cursor:pointer;font-weight:600}
 #records .line{padding:8px;border-bottom:1px solid #c6d6c1}
 #records button{color:#853e21;background:white}
 #save{margin-top:10px;background:#caf495;color:#14392f}
+
+#insights{margin:18px 0 26px;overflow-wrap:anywhere}
+#insights summary{font-size:20px;letter-spacing:-.5px}
+.metrics,.panels,.filters{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0}
+.metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+.metrics>div{background:#143f33;color:#ceebd6;padding:16px 20px;border-radius:18px;font-size:14px}
+.metrics strong{display:block;font-size:clamp(18px,2vw,28px);color:white;font-variant-numeric:tabular-nums}
+.metrics>div:first-child strong{color:#cafa9f}
+#bars{display:flex;height:132px;gap:6px;align-items:end}
+#bars button{background:transparent;color:#184d39;display:flex;flex-direction:column;padding:0;font-size:13px}
+#bars i{background:#72b495;width:75%;border-radius:7px 7px 2px 2px}
+#bars button:hover i,#bars .chosen i{background:#145440}
+#mix div{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px}
+#mix progress{width:100%;accent-color:#267758;height:9px}
+#mix{margin-top:12px}
+.what{background:#e6f4d5}
+.what label{margin-top:12px}
+#forecast{font-weight:700;font-size:21px}
+#records .line>div{flex:1 1 150px}
+#records button:first-of-type,#closeEdit{color:#164e39;background:#dfebdd}
+dialog{width:min(390px,94vw);border:0;border-radius:20px;color:#14392f;padding:22px}
+dialog::backdrop{background:#09251f99}
+#fix>*{margin-top:10px;display:block}
+#fix select{display:block;width:100%}
+@media(max-width:650px){.panels,.filters,.metrics{grid-template-columns:100%;gap:6px}.metrics>div{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:10px 14px}}

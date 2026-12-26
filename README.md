@@ -49,3 +49,9 @@ Choose **Sign in or join**, enter a local demo name and a unique demo password o
 ![Local journal example](docs/journal.png)
 
 [December 26 build notes and limitations](docs/build-log/2026-12-26.md)
+
+## Spending dashboard
+
+Sign in and open **Spending dashboard**. Tap a bar for the day's total. Choose a category and adjust the reduction slider to model a change in spending. **Saved expenses** lets you find, correct and delete entries. [Calculation and test guide](docs/build-log/2026-12-26-dashboard.md)
+
+![Dashboard with sample spending](docs/insights.png)

@@ -28,8 +28,29 @@
 <button value="login">Sign in</button><button value="register">Create account</button>
 </form>
 <small id="hint">Sign in to keep a journal on this computer. Use fictional expenses and a unique demo password.</small>
-<details id="history" hidden><summary>Saved expenses</summary><div id="records"></div></details>
+<details id="history" hidden><summary>Saved expenses</summary><div class="filters"><input id="search" type="search" aria-label="Search saved expenses" placeholder="Search expenses or date">
+<select id="filter" aria-label="Filter category"><option value="">All categories</option></select></div>
+<div id="records"></div></details>
 </section>
+<details hidden id="insights">
+<summary>Spending dashboard</summary>
+<div class="metrics" id="metrics"></div>
+<div class="panels">
+<section><h2>Last 7 days</h2><div id="bars"></div><small id="dayInfo" aria-live="polite">Choose a day for details. Blank days have no entries.</small></section>
+<section><h2>Where it went</h2><div id="mix"></div><small id="finding"></small></section>
+</div>
+<section class="what"><h2>What if I saved?</h2>
+<label>Based on the last 7 days <select id="basis"></select></label>
+<label>Reduce spending by <b id="rate"></b><input type="range" min="0" max="100" step="5" value="20" id="cut"></label>
+<div id="forecast" aria-live="polite"></div>
+<small>Hypothetical savings if the recorded weekly pace repeats. Missing days count as zero. Rounded to the nearest paisa.</small></section>
+</details>
+<dialog id="editor"><form id="fix"><h2>Edit saved expense</h2>
+<label>Expense<input required maxlength="80" id="titleEdit"></label>
+<label>Amount (₹)<input id="amountEdit" required type="number" step=".01" min=".01"></label>
+<label>Category<select id="catEdit"></select></label>
+<small>Saving reloads the page and clears any unsaved draft.</small>
+<button>Save correction</button><button type="button" id="closeEdit">Cancel</button></form></dialog>
 <div class="grid">
 <section>
 <div class="line"><h2>Voice note</h2><select id="lang" aria-label="Speech language"><option value="unknown">Auto detect</option><option value="te-IN">తెలుగు</option><option value="hi-IN">हिन्दी</option><option value="en-IN">English</option></select></div>
@@ -160,4 +181,4 @@
   <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
 </svg>
 </template>
-<script src="/web/day.js"></script><script src="/web/book.js"></script></html>
+<script src="/web/day.js"></script><script src="/web/insights.js"></script><script src="/web/book.js"></script></html>

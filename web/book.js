@@ -40,20 +40,7 @@ function renderBook(){
     (Number(book.left)<0?' over limit':' remaining')+' · ₹'+book.limit+' daily limit';
   el('history').hidden=false;
   el('history').querySelector('summary').textContent='Saved expenses ('+book.items.length+')';
-  for(const item of book.items){
-    const row=document.createElement('div');
-    row.className='line';
-    const label=document.createElement('span');
-    label.textContent=item.day+' · '+item.label+' · ₹'+item.amount;
-    const del=document.createElement('button');
-    del.textContent='Delete';
-    del.onclick=()=>{
-      if(confirm('Delete '+item.label+' ₹'+item.amount+'? Any unsaved draft will be cleared.'))
-        change('/confirm',{version:book.version,limit:book.limit,remove:item.id});
-    };
-    row.append(label,del);
-    el('records').append(row);
-  }
+  dashboard();
   reviewed={entries:[],limit:book.limit,saved:book.spent};
   el('plan').hidden=false;
   el('result').textContent='Add new expenses only. Saved spending is included.';

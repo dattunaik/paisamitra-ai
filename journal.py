@@ -34,6 +34,10 @@ def connect():
       id INTEGER PRIMARY KEY, owner INTEGER, label TEXT, amount INTEGER, day TEXT);
     CREATE INDEX IF NOT EXISTS by_owner ON expenses(owner,day);
     """)
+    db.execute("BEGIN IMMEDIATE")
+    if "category" not in {r["name"] for r in db.execute("PRAGMA table_info(expenses)")}:
+        db.execute("ALTER TABLE expenses ADD COLUMN category TEXT")
+    db.commit()
     return db
 
 
@@ -51,6 +55,21 @@ def money(n):
     return f"{Decimal(n)/100:.2f}"
 
 
+RULES = {
+    "Transport": "petrol diesel fuel bus cab auto metro uber ola పెట్రోల్ पेट्रोल".split(),
+    "Food": "lunch breakfast dinner tea coffee biryani food swiggy zomato లంచ్ భోజనం खाना".split(),
+    "Groceries": "milk groceries vegetables supermarket పాలు కూరగాయలు दूध".split(),
+    "Shopping": "shopping amazon flipkart clothes అమెజాన్".split(),
+    "Bills": "rent bill electricity recharge wifi".split(),
+    "Other": []
+}
+
+
+def classify(label):
+    words = set(label.casefold().split())
+    return next((k for k,v in RULES.items() if words.intersection(v)), "Other")
+
+
 def state(db, user):
     date = today().isoformat()
     items = db.execute("SELECT * FROM expenses WHERE owner=? ORDER BY day DESC,id DESC",
@@ -58,9 +77,9 @@ def state(db, user):
     total = sum(row["amount"] for row in items if row["day"] == date)
     return dict(name=user["name"], version=user["revision"]+date, date=date,
                 limit=money(user["cap"]), spent=money(total),
-                left=money(user["cap"]-total),
+                left=money(user["cap"]-total), categories=list(RULES),
                 items=[dict(id=r["id"], label=r["label"], day=r["day"],
-                            amount=money(r["amount"])) for r in items])
+                            category=r["category"] or classify(r["label"]), amount=money(r["amount"])) for r in items])
 
 
 def require_action(request):
@@ -123,7 +142,15 @@ class Entry(BaseModel):
     day: Literal["today","yesterday"]
 
 
+class Correction(BaseModel):
+    id: int
+    label: str = Field(min_length=1,max_length=80,pattern=r"\S")
+    amount: Decimal = Field(gt=0,max_digits=10,decimal_places=2)
+    category: str
+
+
 class Change(BaseModel):
+    edit: Correction | None = None
     version: str
     limit: Decimal = Field(gt=0,max_digits=10,decimal_places=2)
     entries: list[Entry] = Field(default_factory=list,max_length=15)
@@ -142,6 +169,14 @@ def confirm(body: Change, request: Request):
         if body.version != user["revision"]+date.isoformat():
             raise HTTPException(409,"Journal changed or a new day started. Refresh before saving.")
         uid = user["id"]
+        if body.edit:
+            fix = body.edit
+            if body.entries or body.remove is not None or fix.category not in RULES:
+                raise HTTPException(422,"Choose a valid correction.")
+            if not db.execute("""UPDATE expenses SET label=?,amount=?,category=?
+                                 WHERE id=? AND owner=?""",
+                              (fix.label.strip(),int(fix.amount*100),fix.category,fix.id,uid)).rowcount:
+                raise HTTPException(404,"Entry unavailable.")
         if body.remove is not None:
             if body.entries or not db.execute("DELETE FROM expenses WHERE id=? AND owner=?",
                                               (body.remove,uid)).rowcount:
