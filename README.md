@@ -12,7 +12,7 @@
 
 With a ₹1,000 daily limit and ₹315 already spent, dinner would leave **₹285**. That covers the reserve with ₹35 to spare. PaisaMitra lets you try a different price before you decide.
 
-![Desktop overview with ₹685 available, seven days of spending and a category split](docs/Overview-Desktop.png)
+![Desktop overview with ₹1,210 available, seven days of spending and a category split](docs/Overview-Desktop.png)
 
 [Mobile overview](docs/Overview-Mobile.png) · [Purchase simulator](docs/planning.png) · Screenshots use fictional data.
 
@@ -29,6 +29,12 @@ py -3.11 -m venv venv
 ```
 
 Open [PaisaMitra](http://127.0.0.1:8000/). For a first run without an API key, choose **Try local example**, then **Check remaining money**. The ₹700 sample leaves ₹300 of the default ₹1,000 limit.
+
+## Explore a sample month
+
+Run `python demo.py` in the activated environment. Open http://127.0.0.1:8010 in a private window and sign in as `mitra_demo` with the temporary password printed in your terminal. Keep the terminal out of screenshots. The demo generates 120 fictional expenses over 30 days and uses a separate temporary database. Stop with Ctrl+C to discard changes. Voice and live scans can still use API credits. The overview screenshots use this dataset. The purchase example uses a separate fresh account.
+
+[Sample expense history](docs/sample-expenses.png)
 
 ## Try a purchase
 
