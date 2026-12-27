@@ -32,7 +32,7 @@ Open [PaisaMitra](http://127.0.0.1:8000/). For a first run without an API key, c
 
 ## Explore a sample month
 
-Run `python demo.py` in the activated environment. Open http://127.0.0.1:8010 in a private window and sign in as `mitra_demo` with the temporary password printed in your terminal. Keep the terminal out of screenshots. The demo generates 120 fictional expenses over 30 days and uses a separate temporary database. Stop with Ctrl+C to discard changes. Voice and live scans can still use API credits. The overview screenshots use this dataset. The purchase example uses a separate fresh account.
+Run `python -m demo.run` in the activated environment. Open http://127.0.0.1:8010 in a private window and sign in as `mitra_demo` with the temporary password printed in your terminal. Keep the terminal out of screenshots. The demo generates 120 fictional expenses over 30 days and uses a separate temporary database. Stop with Ctrl+C to discard changes. Voice and live scans can still use API credits. The overview screenshots use this dataset. The purchase example uses a separate fresh account.
 
 [Sample expense history](docs/sample-expenses.png)
 
@@ -78,11 +78,11 @@ The speaker spent ₹500 yesterday and ₹350 today. Check that the petrol amoun
 
 | Component | Responsibility |
 | --- | --- |
-| [Browser interface](web/index.html) | Capture voice or receipts, review drafts and explore the charts |
-| [FastAPI](main.py) | Validate inputs and calculate daily spending and purchase previews |
-| [Journal](journal.py) | Store account-specific confirmed expenses as integer paise in SQLite |
-| [Receipt reader](receipts.py) | Request the final total and return an editable draft |
-| [Voice Coach](coach.py) | Calculate summaries from confirmed expenses and request translation or speech |
+| [Browser interface](frontend/index.html) | Capture voice or receipts, review drafts and explore the charts |
+| [FastAPI](backend/main.py) | Validate inputs and calculate daily spending and purchase previews |
+| [Journal](backend/database/journal.py) | Store account-specific confirmed expenses as integer paise in SQLite |
+| [Receipt reader](backend/services/receipts.py) | Request the final total and return an editable draft |
+| [Voice Coach](backend/services/coach.py) | Calculate summaries from confirmed expenses and request translation or speech |
 
 The dashboard uses IST calendar dates. **Available today** is the daily limit minus confirmed spending today. The activity chart covers seven days including today. The ring shows the largest category’s share over that period. Select a day to see its amount and entry count.
 
@@ -105,4 +105,8 @@ The Day 3 suite contains 67 tests covering calculations, access boundaries, rece
 | 26 Dec 2026 | [Local journal](docs/build-log/2026-12-26.md) · [Analytics](docs/build-log/2026-12-26-dashboard.md) · [Voice Coach](docs/build-log/2026-12-26-coach.md) |
 | 27 Dec 2026 | [Receipts and goals](docs/build-log/2026-12-27.md) · [Language checks](docs/build-log/2026-12-27-languages.md) · [Dashboard](docs/build-log/2026-12-27-dashboard.md) |
 
-[Lucide icon license](web/LUCIDE-LICENSE.txt)
+[Lucide icon license](frontend/LUCIDE-LICENSE.txt)
+
+## Project structure
+
+[Module map and development commands](docs/modules.md)

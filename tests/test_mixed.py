@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import patch
 from fastapi.testclient import TestClient
-from main import app
+from backend.main import app
 
 client = TestClient(app)
 
@@ -29,7 +29,7 @@ class Mixed(unittest.TestCase):
     def test_unknown(self):
         self.assertEqual(self.check_day("unknown").status_code, 422)
 
-    @patch("main.sarvam")
+    @patch("backend.main.sarvam")
     def test_missing_day(self, provider):
         provider.return_value = {"choices":[{"message":{"content":
             '{"entries":[{"label":"Lunch","rupees":150}]}'}}]}

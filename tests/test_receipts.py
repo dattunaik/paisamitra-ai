@@ -6,9 +6,9 @@ from unittest.mock import patch
 import httpx
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
-import journal
-import receipts
-from main import app
+from backend.database import journal
+from backend.services import receipts
+from backend.main import app
 
 
 class Receipt(unittest.TestCase):
@@ -55,7 +55,7 @@ class Receipt(unittest.TestCase):
             paths.append(request.url.path)
             return httpx.Response(200,json=next(results))
         client = httpx.Client(base_url="https://api.sarvam.ai/doc-ai/v1/job/",transport=httpx.MockTransport(handle))
-        with patch("receipts.httpx.Client",return_value=client), patch("receipts.time.sleep"):
+        with patch("backend.services.receipts.httpx.Client",return_value=client), patch("backend.services.receipts.time.sleep"):
             result = self.c.post("/receipt", files=self.files)
         self.assertEqual(result.json(),dict(label="Cafe",rupees="315.05",day="unknown"))
         self.assertEqual(paths,["/doc-ai/v1/job/"+x for x in ("extract","demo_1/status","demo_1/status","demo_1/results")])

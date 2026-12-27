@@ -4,9 +4,9 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 from fastapi.testclient import TestClient
-import journal
-import coach
-from main import app
+from backend.database import journal
+from backend.services import coach
+from backend.main import app
 
 DATA=dict(date="2026-12-26",spent="700.00",left="300.00",items=[
     dict(day="2026-12-26",amount="500.00",category="Transport"),
@@ -58,24 +58,24 @@ class CoachApi(unittest.TestCase):
     def test_version(self):
         self.assertEqual(self.ask(version="old").status_code,409)
 
-    @patch("main.sarvam")
+    @patch("backend.main.sarvam")
     def test_local(self,mock):
         self.assertEqual(self.ask().status_code,200)
         mock.assert_not_called()
 
-    @patch("main.sarvam")
+    @patch("backend.main.sarvam")
     def test_audio(self,mock):
         sample=base64.b64encode(b"RIFF0000WAVE"+bytes(40)).decode()
         mock.return_value={"audios":[sample]}
         self.assertEqual(self.ask(speak=True).json()["audio"],sample)
         self.assertEqual(mock.call_args.kwargs["json"]["model"],"bulbul:v3")
 
-    @patch("main.sarvam")
+    @patch("backend.main.sarvam")
     def test_bad_audio(self,mock):
         mock.return_value={"audios":[]}
         self.assertEqual(self.ask(speak=True).status_code,502)
 
-    @patch("main.sarvam")
+    @patch("backend.main.sarvam")
     def test_question(self,mock):
         mock.return_value={"choices":[{"message":{"content":"month"}}]}
         self.assertEqual(self.ask(topic="ask",question="This month?").json()["topic"],"month")

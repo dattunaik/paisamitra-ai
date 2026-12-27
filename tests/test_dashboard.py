@@ -4,8 +4,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 from fastapi.testclient import TestClient
-from main import app
-import journal
+from backend.main import app
+from backend.database import journal
 
 
 class Dashboard(unittest.TestCase):

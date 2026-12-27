@@ -8,7 +8,7 @@ from decimal import Decimal
 
 import httpx
 from fastapi import APIRouter, HTTPException, Request, UploadFile
-import journal
+from backend.database import journal
 
 router = APIRouter()
 MAX_BYTES = 4 * 1024 * 1024

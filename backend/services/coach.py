@@ -10,7 +10,7 @@ import unicodedata
 
 from fastapi import HTTPException, Request, Response
 from pydantic import BaseModel, Field
-import journal
+from backend.database import journal
 
 TOPICS = ("today", "top_today", "week", "month")
 LABELS = {

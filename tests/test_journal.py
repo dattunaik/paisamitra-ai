@@ -3,8 +3,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 from fastapi.testclient import TestClient
-from main import app
-import journal
+from backend.main import app
+from backend.database import journal
 
 HEAD = {"X-Paisa":"1"}
 CREDS = dict(name="demo1", password="demo-password-123", mode="register")

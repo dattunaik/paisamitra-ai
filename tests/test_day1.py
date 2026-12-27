@@ -3,7 +3,7 @@ import unittest
 from unittest.mock import patch
 
 from fastapi.testclient import TestClient
-from main import app
+from backend.main import app
 
 client = TestClient(app)
 
@@ -42,20 +42,20 @@ class DayOne(unittest.TestCase):
     def test_no_key(self):
         self.assertEqual(client.post("/extract", json={"text": "tea 10"}).status_code, 503)
 
-    @patch("main.sarvam")
+    @patch("backend.main.sarvam")
     def test_transcript(self, provider):
         provider.return_value = {"transcript": "పెట్రోల్ 500"}
         r = client.post("/transcribe", files={"file": ("x.webm", b"sample", "audio/webm")})
         self.assertEqual(r.json()["text"], "పెట్రోల్ 500")
         self.assertEqual(provider.call_args.kwargs["data"]["language_code"], "te-IN")
 
-    @patch("main.sarvam")
+    @patch("backend.main.sarvam")
     def test_missing_amount(self, provider):
         provider.return_value = {"choices": [{"message": {
             "content": '{"entries":[{"label":"Tea","rupees":null}]}'}}]}
         r = client.post("/extract", json={"text": "tea"})
         self.assertIsNone(r.json()["entries"][0]["rupees"])
 
-    @patch("main.sarvam", return_value={"choices": []})
+    @patch("backend.main.sarvam", return_value={"choices": []})
     def test_unreadable(self, provider):
         self.assertEqual(client.post("/extract", json={"text": "tea"}).status_code, 422)

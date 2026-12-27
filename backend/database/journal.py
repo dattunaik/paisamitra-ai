@@ -12,7 +12,7 @@ from typing import Literal
 from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel, Field, SecretStr
 
-DB = Path(__file__).parent / "private_data" / "journal.sqlite3"
+DB = Path(__file__).resolve().parents[2] / "private_data" / "journal.sqlite3"
 router = APIRouter(prefix="/journal")
 IST = timezone(timedelta(hours=5, minutes=30))
 

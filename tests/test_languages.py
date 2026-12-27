@@ -6,9 +6,9 @@ from typing import get_args
 from unittest.mock import patch
 from fastapi.testclient import TestClient
 from fastapi import HTTPException
-import coach
-import journal
-from main import app
+from backend.services import coach
+from backend.database import journal
+from backend.main import app
 
 LANGS = get_args(coach.Language)
 
@@ -28,7 +28,7 @@ class Languages(unittest.TestCase):
     def ask(self, language, topic="today", speak=False):
         return self.client.post("/journal/coach", json=dict(version=self.version, language=language, topic=topic, speak=speak))
 
-    @patch("main.sarvam")
+    @patch("backend.main.sarvam")
     def test_audio_languages(self, api):
         audio = base64.b64encode(b"RIFF0000WAVE"+bytes(48)).decode()
         api.return_value = dict(translated_text="खर्च", audios=[audio])
@@ -37,7 +37,7 @@ class Languages(unittest.TestCase):
             self.assertEqual(self.ask(lang, speak=True).json()["audio"], audio)
             self.assertEqual(api.call_args.kwargs["json"]["language_code"], lang)
 
-    @patch("main.sarvam")
+    @patch("backend.main.sarvam")
     def test_transcription(self, api):
         api.return_value = {"transcript":"test"}
         for lang in (*LANGS,"unknown"):
@@ -45,18 +45,18 @@ class Languages(unittest.TestCase):
             self.assertEqual(r.status_code, 200)
             self.assertEqual(api.call_args.kwargs["data"]["language_code"], lang)
 
-    @patch("main.sarvam")
+    @patch("backend.main.sarvam")
     def test_invalid(self, api):
         self.assertEqual(self.ask("xx-IN").status_code,422)
         api.assert_not_called()
 
-    @patch("main.sarvam")
+    @patch("backend.main.sarvam")
     def test_local(self, api):
         for lang in LANGS[:3]:
             self.assertEqual(self.ask(lang).status_code,200)
         api.assert_not_called()
 
-    @patch("main.sarvam")
+    @patch("backend.main.sarvam")
     def test_translate(self, api):
         api.return_value = {"translated_text":"செலவு"}
         for lang in LANGS[3:]:
@@ -66,18 +66,18 @@ class Languages(unittest.TestCase):
             self.assertEqual(api.call_args.kwargs["json"]["target_language_code"],lang)
             self.assertEqual(api.call_args.args[0],"translate")
 
-    @patch("main.sarvam")
+    @patch("backend.main.sarvam")
     def test_fallback(self, api):
         api.side_effect = HTTPException(503,"unavailable")
         self.assertTrue(self.ask("ta-IN").json()["fallback"])
         self.assertEqual(self.ask("ta-IN",speak=True).status_code,503)
 
-    @patch("main.sarvam")
+    @patch("backend.main.sarvam")
     def test_bad_number(self, api):
         api.return_value = {"translated_text":"₹999"}
         self.assertTrue(self.ask("bn-IN").json()["fallback"])
 
-    @patch("main.sarvam")
+    @patch("backend.main.sarvam")
     def test_tie_and_privacy(self, api):
         api.return_value = {"translated_text":"खर्च"}
         data = {"date":"2026-12-27","items":[dict(day="2026-12-27",category=k,amount="315.25",label="private") for k in ("Food","Transport")]}
@@ -88,14 +88,14 @@ class Languages(unittest.TestCase):
         for call in api.call_args_list:
             self.assertNotRegex(call.kwargs["json"]["input"],r"private|₹|\d")
 
-    @patch("main.sarvam")
+    @patch("backend.main.sarvam")
     def test_cache(self, api):
         api.return_value = {"translated_text":"செலவு"}
         self.ask("ta-IN")
         self.ask("ta-IN")
         self.assertEqual(api.call_count,2)
 
-    @patch("main.sarvam")
+    @patch("backend.main.sarvam")
     def test_kannada_total_english_reply(self, api):
         self.client.post("/journal/confirm", json=dict(version=self.version, limit=1000,
             entries=[dict(label="Mitra Cafe", rupees="315", day="today")])).raise_for_status()
@@ -107,7 +107,7 @@ class Languages(unittest.TestCase):
         self.assertIn("₹685.00", result["text"])
         api.assert_not_called()
 
-    @patch("main.sarvam")
+    @patch("backend.main.sarvam")
     def test_kannada_total_native_reply(self, api):
         api.return_value = {"translated_text":"ಖರ್ಚು"}
         result = self.client.post("/journal/coach", json=dict(version=self.version, topic="ask",

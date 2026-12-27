@@ -3,9 +3,9 @@ from unittest.mock import patch
 from pathlib import Path
 import tempfile
 from fastapi.testclient import TestClient
-from main import app
-import coach
-import journal
+from backend.main import app
+from backend.services import coach
+from backend.database import journal
 
 
 class TodayCategory(unittest.TestCase):
@@ -24,7 +24,7 @@ class TodayCategory(unittest.TestCase):
         data=dict(date="2026-12-26",items=[dict(day="2026-12-26",category=c,amount="100") for c in ["Food","Bills"]])
         self.assertIn("Bills, Food",coach.answer(data,"top_today","en-IN"))
 
-    @patch("main.sarvam")
+    @patch("backend.main.sarvam")
     def test_reported_transcript(self,provider):
         with tempfile.TemporaryDirectory() as folder, patch.object(journal,"DB",Path(folder)/"test.db"):
             c=TestClient(app,headers={"X-Paisa":"1"})
