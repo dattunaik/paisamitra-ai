@@ -158,3 +158,9 @@ nav button{font-size:11px}
 .slipRow #photo{flex-basis:275px}
 .slip output:not(:empty){display:block;background:var(--soft);padding:12px;margin-top:14px;border-radius:9px}
 [data-panel="planning"]{align-items:start}.slip #tryBill{background:var(--soft);color:var(--ink)}.slip #scan{background:var(--accent);color:var(--ink)}
+#original{margin:0 0 16px;border-top:1px solid #c9c6b8;padding-top:12px}
+#original summary{cursor:pointer;font-weight:600}
+#translationState:empty{display:none}
+#words{line-height:1.8}
+#replyLang,#lang{max-width:100%;min-height:48px}
+#player{max-width:100%}

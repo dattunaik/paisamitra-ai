@@ -1,6 +1,8 @@
 const player=el('player'), dictate=el('dictate');
 let lastTopic;
 function clearCoach(){
+  el('translationState').textContent='';
+  el('original').open=false;
   player.pause();
   player.removeAttribute('src');
   player.load();
@@ -16,7 +18,11 @@ function queryCoach(topic,speak=false){
     lastTopic=result.topic;
     el('topicTitle').textContent=document.querySelector('[data-topic="'+lastTopic+'"]').textContent;
     el('words').textContent=result.text;
-    el('words').lang=language;
+    el('words').lang=result.fallback?'en-IN':language==='od-IN'?'or-IN':language;
+    el('original').hidden=!result.english;
+    el('sourceWords').textContent=result.english||'';
+    el('hear').hidden=!!result.fallback;
+    el('translationState').textContent=result.reason||(result.english?'Sarvam Translate · Amounts calculated locally':'');
     el('reply').hidden=false;
     if(speak){
       player.src='data:audio/wav;base64,'+result.audio;

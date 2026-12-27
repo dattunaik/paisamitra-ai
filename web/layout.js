@@ -1,6 +1,7 @@
-const titles={overview:'Spending overview',journal:'Expenses',coach:'Voice Coach',planning:'Planning',capture:'Add expenses'};
+const titles={overview:'Dashboard',journal:'Expenses',coach:'Voice Coach',planning:'Planning',capture:'Add expenses'};
 function switchView(name){
   const guest=!book.name;
+  document.body.classList.toggle('member',!guest);
   if(guest)name='capture';
   document.querySelector('nav').hidden=guest;
   el('add').hidden=name==='capture';
@@ -31,24 +32,43 @@ function drawOverview(daily,month,week,groups){
   const monthly=book.items.filter(x=>x.day.startsWith(book.date.slice(0,7))).length;
   const cards=[
     [left<0?'Over budget today':'Available today',Math.abs(left),inr(n)+' spent of '+inr(cap)],
+    ['Spent today',n,count(book.items.filter(x=>x.day===book.date).length,'expense','expenses')],
     ['Last 7 days',week,count(days,'day','days')+' with expenses'],
     ['Month to date',month,count(monthly,'saved expense','saved expenses')]
   ];
   cards.forEach(([name,amount,hint],i)=>{
     const card=node('article','');
     card.append(node('span',name),node('strong',inr(amount)),node('small',hint));
-    if(!i){
-      const track=node('progress','');
-      track.max=cap;track.value=n;track.setAttribute('aria-label','Daily budget used');
-      card.append(track);
-    }
+    const icon=document.querySelector(['.brand svg','nav [data-view=journal] svg','nav [data-view=coach] svg','nav [data-view=planning] svg'][i]).cloneNode(true);
+    card.firstChild.prepend(icon);
     el('metrics').append(card);
   });
+  el('usedToday').max=cap;
+  el('usedToday').value=n;
+  el('usage').textContent=Math.round(n/cap*100)+'% used';
+  el('budgetNote').textContent=inr(n)+' spent of '+inr(cap)+(left<0?' · '+inr(-left)+' over limit':'');
+  el('scanNow').onclick=()=>{
+    switchView('capture');
+    el('scanPanel').open=true;
+    el('photo').focus();
+  };
   const peak=Math.max(...daily.values(),1);
+  const points=[...daily.values()].map((value,i)=>[50+i*100,130-value/peak*118]);
+  const path='M'+points.map(p=>p.join(',')).join(' L');
+  el('trend').innerHTML='<defs><linearGradient id="wash" x2="0" y2="1"><stop stop-color="#63e4c0" stop-opacity=".33"/><stop offset="1" stop-color="#63e4c0" stop-opacity="0"/></linearGradient></defs>'+
+    '<path fill="url(#wash)" d="'+path+' L650 140 H50 Z"/><path stroke="#75e5c3" stroke-width="3" vector-effect="non-scaling-stroke" fill="none" d="'+path+'"/>';
+  function chart(bars){
+    el('plot').classList.toggle('columns',bars);
+    el('barMode').setAttribute('aria-pressed',String(bars));
+    el('lineMode').setAttribute('aria-pressed',String(!bars));
+  }
+  el('barMode').onclick=()=>chart(true);
+  el('lineMode').onclick=()=>chart(false);
   for(const [date,value] of daily){
     const day=new Date(date).toLocaleDateString('en-IN',{weekday:'short',timeZone:'UTC'});
     const button=node('button',''),bar=node('i','');
-    bar.style.height=Math.max(3,value/peak*112)+'px';
+    bar.style.setProperty('--height',Math.max(3,value/peak*112)+'px');
+    button.style.setProperty('--point',points[el('bars').childElementCount][1]+'px');
     button.title=date+' · '+inr(value);
     button.setAttribute('aria-label',button.title);
     button.append(bar,node('span',day));
@@ -59,7 +79,7 @@ function drawOverview(daily,month,week,groups){
     el('bars').append(button);
     if(date===book.date)button.click();
   }
-  const colors=['#013230','#ff6a1f','#489e91','#e3b256','#7482ab','#9f796b'];
+  const colors=['#74e3c0','#ffb579','#a797ff','#71bcff','#f9d86b','#f28fac'];
   let angle=0;
   const stops=groups.map(([cat,value],i)=>{
     const row=node('div',''), dot=node('i','');

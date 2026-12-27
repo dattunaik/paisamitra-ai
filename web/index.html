@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PaisaMitra · Daily spending</title><link rel="stylesheet" href="/web/theme.css?v=27"></head>
+<title>PaisaMitra · Daily spending</title><link rel="stylesheet" href="/web/theme.css?v=28"><link rel="stylesheet" href="/web/night.css?v=28"></head>
 <body>
 <header><div class="shell top">
 <div class="brand"><svg aria-hidden="true"
@@ -92,7 +92,7 @@
   <path d="M21.21 15.89A10 10 0 1 1 8 2.83" />
 </svg>
  Planning</button>
-</nav>
+<button data-view="capture"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v18M3 12h18"/></svg>Add expense</button></nav>
 <div id="book" hidden><span id="identity"></span><button id="toggle">Sign in or join</button></div>
 </div></header>
 <main class="shell">
@@ -122,8 +122,10 @@
 </section>
 <div data-panel="overview" hidden id="insights">
 <div class="metrics" id="metrics"></div>
+<section class="todayPlan"><div><div class="line"><h2>Daily budget</h2><b id="usage"></b></div><progress id="usedToday" aria-label="Daily budget used"></progress><small id="budgetNote"></small></div>
+<div><h2>Quick actions</h2><div class="shortcuts"><button id="scanNow">Scan receipt</button><button data-view="planning">Check a purchase</button><button data-view="coach">Ask Mitra</button></div></div></section>
 <div class="panels">
-<section><div class="line"><h2>Spending activity</h2><small>Last 7 days</small></div><div id="bars"></div><small id="dayInfo" aria-live="polite"></small></section>
+<section><div class="line"><h2>Spending activity</h2><div class="modes"><button id="lineMode" aria-pressed="true">Line</button><button id="barMode" aria-pressed="false">Bars</button></div></div><div class="plot" id="plot"><svg aria-hidden="true" id="trend" viewBox="0 0 700 140" preserveAspectRatio="none"></svg><div id="bars"></div></div><small id="dayInfo" aria-live="polite"></small></section>
 <section><div class="line"><h2>By category</h2><small>Last 7 days</small></div><div class="split"><div id="ring"><b id="share"></b></div><div id="mix"></div></div><small id="finding"></small></section>
 </div>
 <div class="panels lower">
@@ -162,7 +164,7 @@
   <path d="M18 5v13" />
   <path d="M22 10v3" />
 </svg>
-<h2>Ask in your own language</h2><p>Which category took the largest share of today’s spending?</p><button data-view="coach">Open Voice Coach <svg aria-hidden="true"
+<h2>Ask in your own language</h2><p>Find out where your money went. Get a spoken answer in your language.</p><button data-view="coach">Open Voice Coach <svg aria-hidden="true"
   class="lucide lucide-arrow-right"
   xmlns="http://www.w3.org/2000/svg"
   width="24"
@@ -183,11 +185,11 @@
 <select id="filter" aria-label="Filter category"><option value="">All categories</option></select></div>
 <div id="records"></div></section></div>
 <div data-panel="coach" hidden><section id="voiceCoach" hidden>
-<div class="line"><h2>Voice Coach</h2><select id="replyLang" aria-label="Answer language"><option value="en-IN">English</option><option value="te-IN">తెలుగు</option><option value="hi-IN">हिन्दी</option></select></div>
+<div class="line"><h2>Voice Coach</h2><label for="replyLang">Reply language &nbsp;<select id="replyLang" aria-label="Answer language"><option value="en-IN">English</option><option value="te-IN">తెలుగు</option><option value="hi-IN">हिन्दी</option><option value="ta-IN">தமிழ்</option><option value="kn-IN">ಕನ್ನಡ</option><option value="ml-IN">മലയാളം</option><option value="mr-IN">मराठी</option><option value="bn-IN">বাংলা</option><option value="gu-IN">ગુજરાતી</option><option value="pa-IN">ਪੰਜਾਬੀ</option><option value="od-IN">ଓଡ଼ିଆ</option></select></label></div>
 <div class="choices"><button data-topic="today">Today’s balance</button><button data-topic="top_today">Today’s top category</button><button data-topic="week">Last 7 days</button><button data-topic="month">This month</button></div>
 <form id="askCoach"><input id="question" aria-label="Spending question" maxlength="300" placeholder="Where did I spend the most this month?" required><button type="button" id="dictate">Record question</button><button>Ask</button></form>
-<div id="reply" hidden><strong id="topicTitle"></strong><p id="words" role="status"></p><button id="hear">Hear with Bulbul</button><audio controls hidden id="player"></audio></div>
-<small>Confirmed expenses only. Quick answers stay local. Recording sends audio, Ask may send your question and playback sends the answer to Sarvam. Calls may use credits.</small>
+<p id="translationState" role="status"></p><div id="reply" hidden><strong id="topicTitle"></strong><p id="words" role="status"></p><details id="original" hidden><summary>Compare with English</summary><p id="sourceWords" lang="en"></p></details><button id="hear">Hear with Bulbul</button><audio controls hidden id="player"></audio></div>
+<small>Confirmed expenses only. English, Telugu and Hindi quick answers stay local. Other languages use Sarvam Translate for labels. Recording sends audio, Ask may send your question and playback sends the answer to Sarvam. Calls may use credits.</small>
 </section>
 </div>
 <div data-panel="planning" class="panels" hidden><section class="what"><h2>What if I saved?</h2>
@@ -196,14 +198,14 @@
 <div id="forecast" aria-live="polite"></div>
 <small>Hypothetical savings if the recorded weekly pace repeats. Missing days count as zero. Rounded to the nearest paisa.</small></section>
 <div id="planSlot"></div></div>
-<div data-panel="capture" hidden><p id="intro">Speak in Telugu, Hindi or English. Review each amount before saving.</p>
+<div data-panel="capture" hidden><p id="intro">Speak in one of 11 languages. Review each amount before saving.</p>
 <details class="slip" id="scanPanel"><summary>Scan a receipt <span>Document AI</span></summary>
 <p>Choose one fictional INR receipt. Scan sends the image to Sarvam and may use credits. Check the total before saving.</p>
 <div class="slipRow"><input aria-label="Receipt photo" type="file" id="photo" accept="image/jpeg,image/png">
 <button id="scan">Scan receipt</button><button class="light" id="tryBill">Try sample total</button></div>
 <output id="scanInfo" role="status"></output></details><div class="grid">
 <section>
-<div class="line"><h2>Voice note</h2><select id="lang" aria-label="Speech language"><option value="unknown">Auto detect</option><option value="te-IN">తెలుగు</option><option value="hi-IN">हिन्दी</option><option value="en-IN">English</option></select></div>
+<div class="line"><h2>Voice note</h2><select id="lang" aria-label="Speech language"><option value="unknown">Auto detect</option><option value="te-IN">తెలుగు</option><option value="hi-IN">हिन्दी</option><option value="en-IN">English</option><option value="ta-IN">தமிழ்</option><option value="kn-IN">ಕನ್ನಡ</option><option value="ml-IN">മലയാളം</option><option value="mr-IN">मराठी</option><option value="bn-IN">বাংলা</option><option value="gu-IN">ગુજરાતી</option><option value="pa-IN">ਪੰਜਾਬੀ</option><option value="od-IN">ଓଡ଼ିଆ</option></select></div>
 <div class="studio"><canvas width="640" height="110" aria-hidden="true"></canvas>
 <button id="mic"><svg aria-hidden="true"
   class="lucide lucide-mic"
@@ -346,4 +348,4 @@
   <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
 </svg>
 </template>
-<script src="/web/day.js?v=27"></script><script src="/web/insights.js?v=27"></script><script src="/web/coach.js?v=27"></script><script src="/web/layout.js?v=27"></script><script src="/web/book.js?v=27"></script><script src="/web/receipt.js?v=27"></script></body></html>
+<script src="/web/day.js?v=28"></script><script src="/web/insights.js?v=28"></script><script src="/web/coach.js?v=28"></script><script src="/web/layout.js?v=28"></script><script src="/web/book.js?v=28"></script><script src="/web/receipt.js?v=28"></script></body></html>

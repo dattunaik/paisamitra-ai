@@ -4,7 +4,7 @@
 
 With a ₹1,000 daily limit and ₹200 already spent, the answer is yes. Dinner would leave ₹512. The most you could spend while protecting ₹50 is ₹750.
 
-PaisaMitra is a voice-first daily budget prototype for the **Save More Money** track of the Sarvam Year-End Hackathon. Speak in Telugu, Hindi or English, correct the expense list, then try a purchase before committing to it.
+PaisaMitra is a voice-first daily budget prototype for the **Save More Money** track of the Sarvam Year-End Hackathon. Speak in one of 11 supported languages, correct the expense list, then try a purchase before committing to it.
 
 ![Purchase preview using fictional expenses](docs/before-spending.png)
 
@@ -58,7 +58,7 @@ Sign in and open **Spending dashboard**. Tap a bar for the day's total. Choose a
 
 ## Voice Coach
 
-Sign in, choose English, తెలుగు or हिन्दी and tap a quick topic. Ask by text or record a question, review the transcript and choose Ask. Hear with Bulbul requests spoken playback. [Capabilities, privacy and test steps](docs/build-log/2026-12-26-coach.md)
+Sign in, choose an answer language and tap a quick topic. Ask by text or record a question, review the transcript and choose Ask. Hear with Bulbul requests spoken playback. [Capabilities, privacy and test steps](docs/build-log/2026-12-26-coach.md)
 
 ![Sample account with ₹300 remaining](docs/coach.png)
 
@@ -69,3 +69,15 @@ Sign in, open Add expense and expand Scan a receipt. Try sample total creates a 
 In Planning, expand Set a savings goal. Apply reserve divides the remaining goal by days left and rounds up to the next paise. Check a purchase to see its impact. This temporary preview does not transfer funds or track progress across sessions.
 
 [Implementation and checks](docs/build-log/2026-12-27.md)
+
+## Day 3 · Multilingual Voice Coach
+
+Add expense and Voice Coach offer English, Telugu, Hindi, Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati, Punjabi and Odia. Dashboard navigation remains in English. Use fictional data.
+
+Sign in, choose Tamil in Voice Coach and select Today’s balance. Compare with English shows the source summary. Hear with Bulbul requests audio. [Language checks and privacy](docs/build-log/2026-12-27-languages.md)
+
+## Day 3 · Dashboard
+
+Sign in to see confirmed spending. Select a day in the activity chart to see its amount and entry count. Switch between Line and Bars for the same seven days. The ring shows the share of the leading category. Available today is the remaining daily budget, not a bank balance.
+
+[Dashboard notes](docs/build-log/2026-12-27-dashboard.md)

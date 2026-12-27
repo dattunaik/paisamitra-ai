@@ -76,7 +76,7 @@ def sarvam(route, **kwargs):
 
 @app.post("/transcribe")
 def transcribe(file: UploadFile = File(...),
-               language: Literal["te-IN", "hi-IN", "en-IN", "unknown"] = Form("te-IN")):
+               language: Literal[coach.Language, "unknown"] = Form("te-IN")):
     formats = {"audio/webm": "webm", "audio/mp4": "mp4", "audio/ogg": "ogg"}
     mime = (file.content_type or "").split(";")[0]
     if mime not in formats:
@@ -109,7 +109,7 @@ def normalize(body: Statement):
     return {"suggestion": TOKEN.sub(convert, body.text)}
 
 
-PROMPT = """Extract only completed INR expenses from Telugu, Hindi, English or mixed speech.
+PROMPT = """Extract only completed INR expenses from Indian languages, English or mixed speech.
 Return JSON only like {"entries":[{"label":"Lunch","rupees":200,"day":"today"}]}.
 Assign day to each purchase. నిన్న/Ninna/yesterday = yesterday, టుడే/ఈరోజు/आज/today = today,
 older = earlier. Carry each time marker until the next. No markers anywhere implies today.
