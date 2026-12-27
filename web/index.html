@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PaisaMitra · Daily spending</title><link rel="stylesheet" href="/web/theme.css?v=28"><link rel="stylesheet" href="/web/night.css?v=28"></head>
+<title>PaisaMitra · Daily spending</title><link rel="stylesheet" href="/web/theme.css?v=29"><link rel="stylesheet" href="/web/night.css?v=29"></head>
 <body>
 <header><div class="shell top">
 <div class="brand"><svg aria-hidden="true"
@@ -121,12 +121,14 @@
 <small id="hint">Sign in to keep a journal on this computer. Use fictional expenses and a unique demo password.</small>
 </section>
 <div data-panel="overview" hidden id="insights">
-<div class="metrics" id="metrics"></div>
-<section class="todayPlan"><div><div class="line"><h2>Daily budget</h2><b id="usage"></b></div><progress id="usedToday" aria-label="Daily budget used"></progress><small id="budgetNote"></small></div>
-<div><h2>Quick actions</h2><div class="shortcuts"><button id="scanNow">Scan receipt</button><button data-view="planning">Check a purchase</button><button data-view="coach">Ask Mitra</button></div></div></section>
+<div class="summaryGrid">
+<section class="balance"><div class="line"><h2 id="available">Available today</h2><b id="usage"></b></div>
+<strong id="availableValue"></strong><progress id="usedToday" aria-label="Daily budget used"></progress><small id="budgetNote"></small></section>
+<div class="metrics" id="metrics"></div></div>
+<div class="shortcuts"><button id="scanNow">Scan receipt</button><button data-view="planning">Check a purchase</button><button data-view="coach">Ask Voice Coach</button></div>
 <div class="panels">
 <section><div class="line"><h2>Spending activity</h2><div class="modes"><button id="lineMode" aria-pressed="true">Line</button><button id="barMode" aria-pressed="false">Bars</button></div></div><div class="plot" id="plot"><svg aria-hidden="true" id="trend" viewBox="0 0 700 140" preserveAspectRatio="none"></svg><div id="bars"></div></div><small id="dayInfo" aria-live="polite"></small></section>
-<section><div class="line"><h2>By category</h2><small>Last 7 days</small></div><div class="split"><div id="ring"><b id="share"></b></div><div id="mix"></div></div><small id="finding"></small></section>
+<section><div class="line"><h2>Category split</h2><small>Last 7 days</small></div><div class="split"><div id="ring"><b id="share"></b></div><div id="mix"></div></div><small id="finding"></small></section>
 </div>
 <div class="panels lower">
 <section><div class="line"><h2>Recent expenses</h2><button class="link" data-view="journal">View all <svg aria-hidden="true"
@@ -164,7 +166,7 @@
   <path d="M18 5v13" />
   <path d="M22 10v3" />
 </svg>
-<h2>Ask in your own language</h2><p>Find out where your money went. Get a spoken answer in your language.</p><button data-view="coach">Open Voice Coach <svg aria-hidden="true"
+<h2>Where did my money go?</h2><p>Ask about your biggest expense category and hear the answer in your language.</p><button data-view="coach">Open Voice Coach <svg aria-hidden="true"
   class="lucide lucide-arrow-right"
   xmlns="http://www.w3.org/2000/svg"
   width="24"
@@ -348,4 +350,4 @@
   <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
 </svg>
 </template>
-<script src="/web/day.js?v=28"></script><script src="/web/insights.js?v=28"></script><script src="/web/coach.js?v=28"></script><script src="/web/layout.js?v=28"></script><script src="/web/book.js?v=28"></script><script src="/web/receipt.js?v=28"></script></body></html>
+<script src="/web/day.js?v=29"></script><script src="/web/insights.js?v=29"></script><script src="/web/coach.js?v=29"></script><script src="/web/layout.js?v=29"></script><script src="/web/book.js?v=29"></script><script src="/web/receipt.js?v=29"></script></body></html>

@@ -1,4 +1,4 @@
-const titles={overview:'Dashboard',journal:'Expenses',coach:'Voice Coach',planning:'Planning',capture:'Add expenses'};
+const titles={overview:'Spending overview',journal:'Expenses',coach:'Voice Coach',planning:'Planning',capture:'Add expenses'};
 function switchView(name){
   const guest=!book.name;
   document.body.classList.toggle('member',!guest);
@@ -31,18 +31,22 @@ function drawOverview(daily,month,week,groups){
   const days=[...daily.values()].filter(Boolean).length;
   const monthly=book.items.filter(x=>x.day.startsWith(book.date.slice(0,7))).length;
   const cards=[
-    [left<0?'Over budget today':'Available today',Math.abs(left),inr(n)+' spent of '+inr(cap)],
+
     ['Spent today',n,count(book.items.filter(x=>x.day===book.date).length,'expense','expenses')],
     ['Last 7 days',week,count(days,'day','days')+' with expenses'],
     ['Month to date',month,count(monthly,'saved expense','saved expenses')]
   ];
   cards.forEach(([name,amount,hint],i)=>{
+
     const card=node('article','');
     card.append(node('span',name),node('strong',inr(amount)),node('small',hint));
-    const icon=document.querySelector(['.brand svg','nav [data-view=journal] svg','nav [data-view=coach] svg','nav [data-view=planning] svg'][i]).cloneNode(true);
+    const icon=document.querySelector(['nav [data-view=journal] svg','nav [data-view=coach] svg','nav [data-view=planning] svg'][i]).cloneNode(true);
     card.firstChild.prepend(icon);
     el('metrics').append(card);
   });
+  el('available').textContent=left<0?'Over budget today':'Available today';
+  el('availableValue').textContent=inr(Math.abs(left));
+  el('available').parentNode.parentNode.classList.toggle('over',left<0);
   el('usedToday').max=cap;
   el('usedToday').value=n;
   el('usage').textContent=Math.round(n/cap*100)+'% used';
@@ -69,6 +73,9 @@ function drawOverview(daily,month,week,groups){
     const button=node('button',''),bar=node('i','');
     bar.style.setProperty('--height',Math.max(3,value/peak*112)+'px');
     button.style.setProperty('--point',points[el('bars').childElementCount][1]+'px');
+    const valueTag=node('small','₹'+(value/100).toLocaleString('en-IN'));
+    valueTag.className='pointValue';
+    button.append(valueTag);
     button.title=date+' · '+inr(value);
     button.setAttribute('aria-label',button.title);
     button.append(bar,node('span',day));
@@ -99,6 +106,8 @@ function drawOverview(daily,month,week,groups){
   for(const x of book.items.slice(0,3)){
     const row=node('div','');
     row.append(node('b',x.label),node('small',x.category+' · '+x.day),node('span',inr(Math.round(Number(x.amount)*100))));
+    const badge=node('i',x.label.slice(0,1).toUpperCase());
+    row.prepend(badge);
     el('recent').append(row);
   }
   if(!book.items.length)el('recent').textContent='No saved expenses yet.';

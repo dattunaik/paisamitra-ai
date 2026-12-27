@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="206" viewBox="0 0 1200 206">
+<title>PaisaMitra AI — Voice-first budgeting</title>
+<defs><linearGradient id="g"><stop stop-color="#081b20"/><stop offset="1" stop-color="#12463f"/></linearGradient><pattern id="p" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="#92f1d0" opacity=".18"/></pattern></defs>
+<rect width="1200" height="206" rx="22" fill="url(#g)"/><rect x="630" width="550" height="206" fill="url(#p)"/>
+<g font-family="Arial, sans-serif"><text x="50" y="52" font-size="16" font-weight="bold" letter-spacing="3" fill="#8fe9cb">SAVE MORE MONEY   /   SARVAM YEAR-END HACKATHON</text>
+<text x="46" y="122" font-weight="bold" font-size="68" letter-spacing="-3" fill="#fafdfb">PaisaMitra <tspan fill="#80edc6">AI</tspan></text>
+<text x="50" y="166" font-size="23" fill="#cde4de">Talk through your spending. Plan your next purchase.</text></g>
+<g stroke="#83edc7" stroke-width="8" stroke-linecap="round">
+<path d="M695 99v8"/><path d="M710 94v18"/><path d="M725 86v34"/><path d="M740 73v60"/><path d="M755 89v28"/><path d="M770 95v16"/><path d="M785 82v42"/><path d="M800 64v78"/><path d="M815 41v124"/><path d="M830 57v92"/><path d="M845 78v50"/><path d="M860 91v24"/><path d="M875 97v12"/><path d="M890 85v36"/><path d="M905 72v62"/><path d="M920 56v94"/><path d="M935 81v44"/><path d="M950 92v22"/><path d="M965 96v14"/><path d="M980 85v36"/><path d="M995 57v92"/><path d="M1010 34v138"/><path d="M1025 49v108"/><path d="M1040 73v60"/><path d="M1055 86v34"/><path d="M1070 96v14"/><path d="M1085 91v24"/><path d="M1100 81v44"/><path d="M1115 93v20"/><path d="M1130 98v10"/></g></svg>
