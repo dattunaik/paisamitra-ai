@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PaisaMitra · Daily spending</title><link rel="stylesheet" href="/web/theme.css?v=26"></head>
+<title>PaisaMitra · Daily spending</title><link rel="stylesheet" href="/web/theme.css?v=27"></head>
 <body>
 <header><div class="shell top">
 <div class="brand"><svg aria-hidden="true"
@@ -196,7 +196,12 @@
 <div id="forecast" aria-live="polite"></div>
 <small>Hypothetical savings if the recorded weekly pace repeats. Missing days count as zero. Rounded to the nearest paisa.</small></section>
 <div id="planSlot"></div></div>
-<div data-panel="capture" hidden><p id="intro">Speak in Telugu, Hindi or English. Review each amount before saving.</p><div class="grid">
+<div data-panel="capture" hidden><p id="intro">Speak in Telugu, Hindi or English. Review each amount before saving.</p>
+<details class="slip" id="scanPanel"><summary>Scan a receipt <span>Document AI</span></summary>
+<p>Choose one fictional INR receipt. Scan sends the image to Sarvam and may use credits. Check the total before saving.</p>
+<div class="slipRow"><input aria-label="Receipt photo" type="file" id="photo" accept="image/jpeg,image/png">
+<button id="scan">Scan receipt</button><button class="light" id="tryBill">Try sample total</button></div>
+<output id="scanInfo" role="status"></output></details><div class="grid">
 <section>
 <div class="line"><h2>Voice note</h2><select id="lang" aria-label="Speech language"><option value="unknown">Auto detect</option><option value="te-IN">తెలుగు</option><option value="hi-IN">हिन्दी</option><option value="en-IN">English</option></select></div>
 <div class="studio"><canvas width="640" height="110" aria-hidden="true"></canvas>
@@ -297,6 +302,13 @@
 <section id="plan" hidden>
 <div class="line"><h2>Before you spend</h2><small>Preview only</small></div>
 <p>Try a purchase without changing today’s expenses. How much would you like to keep aside?</p>
+<details class="slip"><summary>Set a savings goal <span>Preview</span></summary>
+<p>Split the amount still needed across the remaining days, including today. This sets today’s reserve for the purchase check only.</p>
+<form id="goal" class="slipRow">
+<label>Target (₹)<input id="targetMoney" type="number" min=".01" max="99999999.99" required step=".01" value="3000"></label>
+<label>Already saved (₹)<input id="savedMoney" type="number" min="0" max="99999999.99" required step=".01" value="500"></label>
+<label>Days left<input id="daysLeft" type="number" min="1" max="3650" required value="10"></label>
+<button>Apply reserve</button></form><output id="goalInfo" role="status"></output></details>
 <form id="scenario">
 <label>Purchase price (₹)<input type="number" id="price" required min="0.01" step="0.01" placeholder="350"></label>
 <label>Keep aside (₹)<input type="number" id="reserve" required min="0" step="0.01" value="50"></label>
@@ -334,4 +346,4 @@
   <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
 </svg>
 </template>
-<script src="/web/day.js?v=26"></script><script src="/web/insights.js?v=26"></script><script src="/web/coach.js?v=26"></script><script src="/web/layout.js?v=26"></script><script src="/web/book.js?v=26"></script></body></html>
+<script src="/web/day.js?v=27"></script><script src="/web/insights.js?v=27"></script><script src="/web/coach.js?v=27"></script><script src="/web/layout.js?v=27"></script><script src="/web/book.js?v=27"></script><script src="/web/receipt.js?v=27"></script></body></html>

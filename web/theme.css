@@ -148,3 +148,13 @@ nav button{font-size:11px}
 #mix div{flex-wrap:wrap}
 #mix b{max-width:100%}
 }
+
+.slip{background:#fff;border:1px solid var(--line);border-left:4px solid var(--accent);padding:15px 20px;border-radius:14px;margin:14px 0 20px;color:var(--ink)}
+.slip summary{font-size:16px;font-weight:700;cursor:pointer}
+.slip summary span{color:var(--muted);font-size:12px;margin-left:10px;font-weight:500}
+.slipRow{display:flex;gap:12px;align-items:end;flex-wrap:wrap}
+.slipRow>*{flex:1 1 150px}
+.slipRow input{width:100%;background:white;color:var(--ink);border:1px solid #aebfbb}
+.slipRow #photo{flex-basis:275px}
+.slip output:not(:empty){display:block;background:var(--soft);padding:12px;margin-top:14px;border-radius:9px}
+[data-panel="planning"]{align-items:start}.slip #tryBill{background:var(--soft);color:var(--ink)}.slip #scan{background:var(--accent);color:var(--ink)}

@@ -61,3 +61,11 @@ Sign in and open **Spending dashboard**. Tap a bar for the day's total. Choose a
 Sign in, choose English, తెలుగు or हिन्दी and tap a quick topic. Ask by text or record a question, review the transcript and choose Ask. Hear with Bulbul requests spoken playback. [Capabilities, privacy and test steps](docs/build-log/2026-12-26-coach.md)
 
 ![Sample account with ₹300 remaining](docs/coach.png)
+
+## Day 3 · Receipts and savings goals
+
+Sign in, open Add expense and expand Scan a receipt. Try sample total creates a fixed ₹315 draft offline. For a live scan select a fictional INR receipt (JPG or PNG up to 4 MiB) and choose Scan receipt. Sarvam Document AI access and credits are required. Verify the merchant and amount, choose the day, check the balance and confirm once.
+
+In Planning, expand Set a savings goal. Apply reserve divides the remaining goal by days left and rounds up to the next paise. Check a purchase to see its impact. This temporary preview does not transfer funds or track progress across sessions.
+
+[Implementation and checks](docs/build-log/2026-12-27.md)

@@ -17,9 +17,11 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 ROOT = Path(__file__).resolve().parent
 load_dotenv(ROOT / ".env")
-app = FastAPI(title="PaisaMitra | Day 2")
+app = FastAPI(title="PaisaMitra | Day 3")
 from journal import router
 app.include_router(router)
+from receipts import router as receipt_router
+app.include_router(receipt_router)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"])
 app.mount("/web", StaticFiles(directory=ROOT / "web"), name="web")
 
