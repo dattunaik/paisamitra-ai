@@ -1,118 +1,159 @@
-![PaisaMitra AI • Voice-first budgeting for the Save More Money track](docs/paisamitra.svg)
+<div align="center">
+  <h1>PaisaMitra AI</h1>
+  <p><strong>Voice-first budgeting for India</strong><br>
+  Speak an expense. Check what’s left. See whether your next purchase fits your savings goal.</p>
+  <p>
+    <a href="#quick-start"><strong>Run the demo</strong></a> &nbsp; · &nbsp;
+    <a href="#the-dinner-test">Try a purchase</a> &nbsp; · &nbsp;
+    <a href="#voice-and-language">Sarvam AI</a> &nbsp; · &nbsp;
+    <a href="#architecture">Architecture</a> &nbsp; · &nbsp;
+    <a href="docs/PILOT.md">Deployment</a>
+  </p>
+</div>
+
+[![PaisaMitra sample dashboard showing ₹1,210 available today, seven days of spending and a category breakdown](docs/Overview-Desktop.png)](docs/Overview-Desktop.png)
 
 <p align="center">
-  <a href="#quick-start">Quick start</a> ·
-  <a href="#try-a-purchase">Try a purchase</a> ·
-  <a href="#sarvam-integrations">Sarvam integrations</a> ·
-  <a href="#verification">Tests</a> ·
-  <a href="#build-journal">Build journal</a>
+  <a href="docs/Home.png">Homepage</a> &nbsp; · &nbsp;
+  <a href="docs/Overview-Mobile.png">Mobile dashboard</a> &nbsp; · &nbsp;
+  <a href="docs/Goals.png">Savings assistant</a> &nbsp; · &nbsp;
+  <a href="docs/sample-expenses.png">Expense history</a>
 </p>
 
-## Day 4 · Product preview
+**Can I spend ₹1,000 on dinner and still save ₹250 today?**
 
-[Landing page](docs/Home.png) · [Savings assistant](docs/Goals.png) · [Architecture](docs/modules.md) · [Pilot deployment](docs/PILOT.md) · [Day 4 walkthrough](docs/build-log/2026-12-28.md)
+With ₹1,210 left in today’s budget, dinner would leave ₹210. That’s ₹40 short. PaisaMitra shows you that **₹960** is the most you can spend while keeping the reserve intact. You can try another amount without adding a transaction.
 
-On Windows with Python 3.11, run **Start-Day4.cmd**. Click **Explore demo** to open a fictional account. Try **Goals** to preview a daily reserve. Only approval saves the goal. In **Expenses**, download your CSV or change the daily limit. The Plus price is illustrative and no billing is active.
-
-**Can I spend ₹400 on dinner and still put ₹250 aside today?**
-
-With a ₹1,000 daily limit and ₹315 already spent, dinner would leave **₹285**. That covers the reserve with ₹35 to spare. PaisaMitra lets you try a different price before you decide.
-
-![Desktop overview with ₹1,210 available, seven days of spending and a category split](docs/Overview-Desktop.png)
-
-[Mobile overview](docs/Overview-Mobile.png) · [Purchase simulator](docs/planning.png) · Screenshots use fictional data.
+Built for the **Save More Money** track of the **Sarvam Year-End Hackathon 2026**. The local demo includes 120 fictional transactions across 30 days. You can explore it without a Sarvam key or a bank connection.
 
 ## Quick start
 
-Run these commands in Windows PowerShell with Git and Python 3.11 installed. If you already have the repository, start in its root and skip the first two lines.
+Install Git and Python 3.11. If you already have the repository, open its root folder and skip the clone step.
 
-```powershell
+```sh
 git clone https://github.com/dattunaik/paisamitra-ai.git
-Set-Location paisamitra-ai
-py -3.11 -m venv venv
-.\venv\Scripts\python.exe -m pip install -r requirements.txt
-.\venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8000
+cd paisamitra-ai
 ```
 
-Open [PaisaMitra](http://127.0.0.1:8000/). For a first run without an API key, choose **Try a guest calculation**, **Try local example**, then **Check remaining money**. The ₹700 sample leaves ₹300 of the default ₹1,000 limit.
-
-## Explore a sample month
-
-Run `python -m demo.run` in the activated environment. Open http://127.0.0.1:8010 in a private window and sign in as `mitra_demo` with the temporary password printed in your terminal. Keep the terminal out of screenshots. The demo generates 120 fictional expenses over 30 days and uses a separate temporary database. Stop with Ctrl+C to discard changes. Voice and live scans can still use API credits. The overview screenshots use this dataset. The purchase example uses a separate fresh account.
-
-[Sample expense history](docs/sample-expenses.png)
-
-## Try a purchase
-
-1. Choose **Sign in or join** and create a fresh local demo account with a unique password of 12–128 characters.
-2. Open **Add expense → Scan a receipt → Try sample total**. The offline sample creates a ₹315 draft. Select **Today**, check the ₹1,000 limit and confirm once.
-3. Open **Planning → Set a savings goal**. Enter ₹3,000 as the target, ₹500 already saved and 10 days left. **Apply reserve** sets aside ₹250 in the preview.
-4. Check a ₹400 purchase. Then change the price to ₹450. The second preview leaves ₹235, which falls ₹15 short of the reserve. Neither preview changes the journal.
-
-![Planning with a ₹250 reserve and ₹400 proposed purchase](docs/planning.png)
-
-The simulator rounds the daily reserve up to the nearest paise. A goal is temporary. The app does not move money or connect to a bank.
-
-## Sarvam integrations
-
-Stop the server with Ctrl+C. Create a local configuration file only if it is missing.
+**Windows PowerShell**
 
 ```powershell
-if (!(Test-Path .env)) { Copy-Item .env.example .env }
-notepad .env
+.\Start-Day4.cmd
 ```
 
-Set `SARVAM_API_KEY` in that file, save it and restart Uvicorn. Allow microphone access for recording. Live requests may consume credits.
+The launcher prepares the virtual environment, installs dependencies, runs the tests and opens the app in your browser. It tries port 8000 first and prints the address it uses.
 
-| Product | What it does | What leaves the device |
-| --- | --- | --- |
-| Saaras v4 | Transcribes an expense note or question | Recorded audio |
-| Sarvam 105B Conversations | Extracts expense drafts and classifies spending questions | Statement or question text |
-| Document AI | Reads the merchant and final INR total | Receipt image |
-| Mayura v1 | Translates summary labels for eight additional languages | Fixed labels and category names |
-| Bulbul v3 | Reads the answer aloud | Summary text, including amounts |
+<details>
+<summary><strong>macOS or Linux</strong></summary>
 
-**Language options** include Telugu, Hindi, Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia and English. Navigation stays in English. English, Telugu and Hindi quick replies use local templates. For other languages, use **Compare with English** to check the answer. If translation fails, the app marks the English fallback.
+```sh
+python3.11 -m venv venv
+./venv/bin/python -m pip install -r requirements.txt
+./venv/bin/python -m uvicorn main:app --host 127.0.0.1 --port 8000
+```
 
-### Try mixed speech
+Open [PaisaMitra locally](http://127.0.0.1:8000/). Press Ctrl+C in the terminal to stop the server.
+
+</details>
+
+Choose **Explore demo** on the homepage. If you’re already signed in, use a private browser window to keep your current session open. The sample account expires after one hour. The next demo launch clears expired samples.
+
+## The dinner test
+
+1. **Overview** — Check the ₹2,000 daily limit and ₹790 spent today. Select a day on the chart to see its total and entry count.
+2. **Voice Coach** — Choose English and **Last 7 days**. The sample shows ₹7,268 spent, with Food leading at ₹1,905.
+3. **Goals** — Name your goal, enter ₹3,000 as the target and ₹500 already saved. Keep the default deadline of ten days including today. Select **Build my plan**.
+4. **Check a purchase** — The assistant calculates a ₹250 daily reserve. Enter ₹1,000, then try the suggested price or compare another amount.
+
+| Dinner price | Left after dinner | Compared with the ₹250 reserve |
+| ---: | ---: | --- |
+| ₹1,000 | ₹210 | ₹40 short |
+| **₹960** | **₹250** | **Exactly on target** |
+| ₹800 | ₹410 | ₹160 to spare |
+
+[![Savings assistant showing a ₹3,000 goal, ₹500 saved and a daily reserve of ₹250](docs/Goals.png)](docs/Goals.png)
+
+**What gets saved?** Building a plan is a preview. **Approve and save goal** stores one goal per account. Update the amount saved as you make progress. Purchase previews never write expenses or transfer money.
+
+## Everyday workflows
+
+| Task | How it works |
+| --- | --- |
+| Record spending | Speak a short note, type a statement or add rows manually. Review the amount and day before confirming. |
+| Scan a receipt | Upload a fictional INR receipt or choose **Try sample total** for a ₹315 café draft. Check the merchant and total before saving. |
+| Review spending | Switch between line and bar charts, inspect category shares, search expenses and correct individual entries. |
+| Plan ahead | Compare two seven-day periods, flag possible repeat entries and model reductions in flexible categories. |
+| Manage your account | Change the daily limit, export the journal as CSV or delete the account under **Expenses**. |
+
+The savings assistant divides the remaining goal by the days left and rounds **up** to the nearest paise. For up to seven days, it models cuts of up to 20% of the last week’s spending in Shopping, Food and Other. It shows any gap those cuts would leave. You decide which changes to make.
+
+## Voice and language
+
+**10 Indian languages plus English** — Bengali, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil and Telugu. The interface uses English.
+
+Try a mixed-language expense note with live services configured.
 
 > నిన్న అమెజాన్ లో 500 స్పెండ్ చేశాను. టుడే లంచ్ కి 150 అండ్ పెట్రోల్ కి దోసో స్పెండ్ చేశాను.
 
-The speaker spent ₹500 yesterday and ₹350 today. Check that the petrol amount is ₹200 and the day labels are correct. With no other recorded expenses today, the ₹1,000 limit leaves ₹650. Edit any transcription errors before confirming.
+The speaker spent ₹500 on Amazon yesterday, then ₹150 on lunch and ₹200 on petrol today. Check the suggested interpretation of **దోసో** before confirming. With a ₹1,000 limit and no other spending today, the expected remainder is **₹650**.
 
-## How the numbers work
+### Sarvam integrations
 
-| Component | Responsibility |
-| --- | --- |
-| [Browser interface](frontend/index.html) | Capture voice or receipts, review drafts and explore the charts |
-| [FastAPI](backend/main.py) | Validate inputs and calculate daily spending and purchase previews |
-| [Journal](backend/database/journal.py) | Store account-specific confirmed expenses as integer paise in SQLite |
-| [Receipt reader](backend/services/receipts.py) | Request the final total and return an editable draft |
-| [Voice Coach](backend/services/coach.py) | Calculate summaries from confirmed expenses and request translation or speech |
+| Service | Purpose | Data sent to Sarvam |
+| --- | --- | --- |
+| Saaras v4 | Transcribe a voice note or question | Recorded audio |
+| Sarvam 105B Conversations | Extract draft expenses or identify a question’s topic | Statement or question text |
+| Document AI | Read the merchant and final receipt total | Receipt image |
+| Mayura v1 | Translate summary labels | Fixed labels and category names |
+| Bulbul v3 | Read a summary aloud | Answer text, including amounts |
 
-The dashboard uses IST calendar dates. **Available today** is the daily limit minus confirmed spending today. The activity chart covers seven days including today. The ring shows the largest category’s share over that period. Select a day to see its amount and entry count.
+English, Hindi and Telugu quick answers use local templates. For the other eight languages, **Compare with English** shows the source summary. The application calculates the amounts locally.
 
-**Local prototype.** Use fictional data. Guests can preview expenses. Saving requires a local account and explicit confirmation. Refreshing clears drafts. Keep `.env`, `private_data/`, backups and personal receipts out of Git. Check amounts, dates and categories yourself. The demo is intended for loopback use.
+<details>
+<summary><strong>Enable live services</strong></summary>
 
-## Verification
+Stop the server. Copy the example configuration only if the root `.env` file is missing.
 
 ```powershell
-.\venv\Scripts\python.exe -m pip check
-.\venv\Scripts\python.exe -m unittest discover -s tests -v
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+notepad .env
 ```
 
-The Day 4 suite contains 83 tests covering calculations, access boundaries, receipt handling and multilingual routing. Tests simulate external calls. Live translation and pronunciation still need checks with fluent speakers. Explore the [local API documentation](http://127.0.0.1:8000/docs) while the server is running.
+Set `SARVAM_API_KEY` privately, save the file and restart the app. Allow microphone access for voice capture. Live requests may consume credits and require model access. Hosted pilot accounts also need an operator grant.
 
-## Build journal
+</details>
 
-| Date | Milestones |
+## Architecture
+
+The browser collects drafts. FastAPI validates the reviewed entries and calculates the totals. SQLite stores confirmed expenses as integer paise. The journal uses IST calendar days and rejects stale saves when the account changes or a new day begins.
+
+| Layer | Implementation |
 | --- | --- |
-| 25 Dec 2026 | [Mixed-language expenses](docs/build-log/2026-12-25.md) · [Purchase preview](docs/build-log/2026-12-25-preview.md) |
-| 26 Dec 2026 | [Local journal](docs/build-log/2026-12-26.md) · [Analytics](docs/build-log/2026-12-26-dashboard.md) · [Voice Coach](docs/build-log/2026-12-26-coach.md) |
-| 27 Dec 2026 | [Receipts and goals](docs/build-log/2026-12-27.md) · [Language checks](docs/build-log/2026-12-27-languages.md) · [Dashboard](docs/build-log/2026-12-27-dashboard.md) |
+| Interface | [Homepage](frontend/home.html) · [Workspace](frontend/index.html) · [JavaScript modules](frontend/js) |
+| API | [FastAPI routes and budget arithmetic](backend/main.py) · [Request controls](backend/guard.py) |
+| Services | [Voice Coach](backend/services/coach.py) · [Receipt extraction](backend/services/receipts.py) · [Savings planner](backend/services/planner.py) |
+| Storage | [Account sessions and SQLite journal](backend/database/journal.py) · [Backup and access tools](manage.py) |
+| Delivery | [Dockerfile](Dockerfile) · [GitHub Actions](.github/workflows/check.yml) · [Module map](docs/modules.md) |
 
-[Lucide icon license](frontend/LUCIDE-LICENSE.txt)
+### Verification
 
-## Project structure
+With the project virtual environment active, run the following from the repository root.
 
-[Module map and development commands](docs/modules.md)
+```sh
+python -m pip check
+python -m unittest discover -s tests -v
+```
+
+The December 28 build passed **83 automated tests** covering budget arithmetic, account isolation, multilingual routing, receipt handling, goal approval and CSV exports. External services are simulated in the suite. Live transcription, translation and pronunciation need separate checks.
+
+### Pilot and privacy
+
+Use fictional data for evaluation. **Available today** reflects a spending limit, not a bank balance. Keep `.env`, `private_data/`, exports, receipts and backups out of Git. The local launcher is for loopback use. The Plus price on the homepage is a proposal. Billing is disabled.
+
+Read the [pilot operations guide](docs/PILOT.md) before hosting the app. It covers HTTPS, live-service permissions, persistent storage, backup and recovery, and remaining commercial launch requirements.
+
+---
+
+**Build journal** &nbsp; [Voice capture](docs/build-log/README.md) · [Expense journal](docs/build-log/2026-12-26.md) · [Multilingual coaching](docs/build-log/2026-12-27-languages.md) · [Savings assistant](docs/build-log/2026-12-28.md)
+
+**Credits** &nbsp; [Lucide](frontend/LUCIDE-LICENSE.txt) · [Manrope](frontend/fonts/manrope.txt) · [DM Serif Display](frontend/fonts/serif.txt)
