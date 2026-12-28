@@ -41,3 +41,9 @@ nav button[aria-current]{background:#f3ebdd;color:#013230;box-shadow:none}
 #advice{padding:14px 0;border-top:1px solid var(--line)}
 #proposal #use{margin-left:5px}
 #builder button{margin-top:8px}
+
+.studioLink,.studioSide{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:14px 18px;border-radius:13px;background:#16433e;color:#fff0d7;text-decoration:none;font-weight:700;margin-bottom:16px;gap:6px}
+.studioLink span+span{font-size:13px;color:#ffbe8e}
+.studioSide{margin:0;font-size:13px;color:#ffbe8e}
+body:not(.member) .studioSide{display:none}
+@media(max-width:999px){.studioSide{display:none}}

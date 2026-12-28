@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PaisaMitra · Daily spending</title><link rel="stylesheet" href="/web/css/theme.css?v=40"><link rel="stylesheet" href="/web/css/night.css?v=40"><link rel="stylesheet" href="/web/css/studio.css"></head>
+<title>PaisaMitra · Daily spending</title><link rel="stylesheet" href="/web/css/theme.css?v=40"><link rel="stylesheet" href="/web/css/night.css?v=40"><link rel="stylesheet" href="/web/css/studio.css?v=50"><link rel="icon" href="/web/mark.svg"></head>
 <body>
 <header><div class="shell top">
 <div class="brand"><svg aria-hidden="true"
@@ -93,7 +93,7 @@
 </svg>
  Planning</button>
 <button data-view="goals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Goals</button><button data-view="capture"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v18M3 12h18"/></svg>Add expense</button></nav>
-<div id="book" hidden><span id="identity"></span><button id="toggle">Sign in or join</button></div>
+<a class="studioSide" href="/studio">Payday planner ↗</a><div id="book" hidden><span id="identity"></span><button id="toggle">Sign in or join</button></div>
 </div></header>
 <main class="shell">
 <a href="/" id="backHome">← Back to home</a><div id="trial" hidden>Sample workspace · Fictional expenses only · Session lasts one hour</div><div class="headline"><div><small id="stamp">PERSONAL FINANCE</small><h1 id="heading">How much is left <em>today?</em></h1></div>
@@ -121,7 +121,7 @@
 <small id="hint">Sign in to keep a journal on this computer. Use fictional expenses and a unique demo password.</small>
 </section>
 <div data-panel="overview" hidden id="insights">
-<div class="summaryGrid">
+<a class="studioLink" href="/studio"><span>Plan to payday</span><span>Compare purchases, bills and household goals →</span></a><div class="summaryGrid">
 <section class="balance"><div class="line"><h2 id="available">Available today</h2><b id="usage"></b></div>
 <strong id="availableValue"></strong><progress id="usedToday" aria-label="Daily budget used"></progress><small id="budgetNote"></small></section>
 <div class="metrics" id="metrics"></div></div>

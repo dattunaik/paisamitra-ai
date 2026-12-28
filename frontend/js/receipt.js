@@ -35,6 +35,8 @@
         info.textContent = (sample?'Offline example · ':'Scan · ') + entry.label + ' · ₹' + entry.rupees +
           ' — verify the amount and choose When in the review panel.';
         el('photo').value = '';
+        const match=book.items?.filter(x=>Number(x.amount)===Number(entry.rupees)&&x.label.trim().toLowerCase()===entry.label.trim().toLowerCase());
+        if(match?.length) info.textContent+=' Possible duplicate on '+match[0].day+'. Review the journal first.';
         rows.querySelector('select').focus();
       } catch(e) { info.textContent = e.message; }
     });

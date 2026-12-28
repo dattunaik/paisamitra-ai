@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PaisaMitra • Payday planner</title><link rel="stylesheet" href="/web/css/future.css"><link rel="icon" href="/web/mark.svg"></head>
+<body>
+<header><a class="logo" href="/app"><b>₹</b> PaisaMitra</a><nav aria-label="Studio">
+<button data-tab="plan">Payday</button><button data-tab="calendar">Calendar</button><button data-tab="inbox">Activity</button><button data-tab="review">Reports</button><button data-tab="circle">Household</button></nav><a href="/app" class="back">← Dashboard</a></header>
+<main>
+<div id="message" role="alert" hidden></div>
+<div id="welcome" hidden><h1>Sign in to start planning.</h1><a href="/app?login">Sign in</a> or <a href="/">explore the sample account</a>.</div>
+<div id="workspace" hidden>
+<div class="head"><div><small id="stamp"></small><h1 id="title"></h1></div><div class="buttons"><button id="reset" hidden>Reset sample plan</button><button class="primary" id="settings">Edit budget</button></div></div>
+<div id="banner" hidden></div>
+<div data-page="plan">
+<div class="cols">
+<div><section class="hero"><small>Available for a new purchase</small><strong id="ceiling"></strong><p id="summary"></p><div id="chart"></div><div class="legend" id="legend"></div></section>
+<section><div class="row"><h2>Where the money goes</h2><button data-tab="calendar">View calendar →</button></div><div id="breakdown"></div></section></div>
+<div><section class="agent"><small>Purchase assistant</small><h2>Can I afford it?</h2>
+<form id="query"><label>Ask with digits and a weekday, or use the fields<input id="question" placeholder="Can I spend ₹5,000 this Friday?"></label><div class="buttons"><select id="speech" aria-label="Question language"><option value="en-IN">English</option><option value="te-IN">తెలుగు</option><option value="hi-IN">हिन्दी</option></select><button type="button" id="dictate">Record</button><button>Use question</button></div><p id="answer" aria-live="polite"></p></form>
+<form id="scenario"><label>Purchase<input required maxlength="60" id="purchase" value="Weekend trip"></label>
+<div class="two"><label>Price (₹)<input id="price" type="number" step=".01" min=".01" required value="5000"></label><label>When<input type="date" required id="when"></label></div>
+<input type="range" min="0" max="10000" step="1" aria-label="Compare price in rupees" id="slider" value="5000">
+<div id="result" aria-live="polite"></div><div id="options"></div>
+<label class="check"><input type="checkbox" checked id="remind"> Remind me in this app on the purchase date</label>
+<button class="primary full">Review proposal →</button></form>
+<p>Scenarios are independent. Approving a cap saves a comparison, without reserving or transferring funds.</p>
+</section></div></div>
+<details><summary>How is this calculated?</summary><p>Opening funds already include the journal at confirmation. Subsequent changes to journal totals affect the plan, even backdated edits. Reconfirm funds after importing historical data. Enter only additional essentials and bills. Remove a forecast bill when it is recorded in Expenses. Scheduled income is counted after the day’s debits. Pending income is excluded. Each active goal protects its full allocation. The separate daily dashboard goal is not included.</p></details></div>
+<div data-page="calendar" hidden><div class="cols"><section><h2>Daily cash flow</h2><p>Through the day before payday. Select a date to test a purchase.</p><div id="days"></div></section><div><section><h2>Add to forecast</h2>
+<form id="entry"><label>Type<select id="kind"><option value="bill">Bill or subscription</option><option value="income">Confirmed income</option><option value="pending">Pending income</option><option value="refund">Confirmed refund</option><option value="goal">Protected goal</option></select></label>
+<label>Name<input required id="ename" maxlength="60" placeholder="Electricity"></label><div class="two"><label>Amount (₹)<input type="number" id="amt" min=".01" step=".01" required></label><label>First date / goal deadline<input type="date" required id="edate"></label></div>
+<label>Frequency<select id="repeat"><option value="once">Once</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select></label><p id="eventHelp">Only include amounts outside the daily allowance.</p><button class="primary">Add to forecast</button></form></section><section><h2>Scheduled items</h2><div id="events"></div></section></div></div></div>
+<div data-page="inbox" hidden><div class="cols"><section><h2>Approved comparisons</h2><p>Alerts appear here when you open or refresh the planner. An updated ceiling never changes your saved limit automatically.</p><div id="saved"></div></section><section><h2>Recent changes</h2><div id="log"></div></section></div></div>
+<div data-page="review" hidden>
+<div class="cols"><div><section><h2>Weekly spending</h2><div id="weeks"></div></section><section><h2>Review queue</h2><div id="signals"></div></section>
+<section><h2>Monthly statement</h2><label>Month<input type="month" id="month"></label><div id="report"></div><div class="buttons"><button id="print">Print / Save PDF</button><a href="/journal/export">All entries ↓ CSV</a></div></section></div>
+<div><section><h2>Import expenses</h2><p>Up to 200 rows. Use date,label,amount,category with ISO dates or your PaisaMitra export. Existing matches are skipped. Historical imports change the forecast until you reconfirm funds.</p><input aria-label="Upload CSV" type="file" accept=".csv" id="csv"><textarea rows="4" aria-label="CSV data" id="sheet" placeholder="date,label,amount,category"></textarea>
+<div class="buttons"><button id="check">Preview rows</button><button id="undo">Undo last import</button></div><div id="rows"></div><button id="commit" hidden class="primary">Confirm import</button></section>
+<section><h2>Merchant rules</h2><p>Exact matches for CSV rows with a blank category.</p><form id="rule"><input required id="merchant" placeholder="Merchant" aria-label="Merchant"><select id="category" aria-label="Category"></select><button>Save rule</button></form><div id="rules"></div></section>
+<section><h2>Privacy</h2><p id="sessions"></p><button id="revoke">Sign out other sessions</button></section></div></div></div>
+<div data-page="circle" hidden><div class="cols"><section><h2 id="familyTitle">Shared household</h2><p>Only entries you post here are visible to members. Personal journals stay private. Shared totals do not change personal forecasts.</p><div id="family"></div></section><section><h2>Membership</h2><div id="members"></div></section></div></div>
+</div></main>
+<dialog id="modal"><form id="setup"><h2>Plan to payday</h2><p>Use current funds after all logged expenses. Reconfirming starts the forecast today and retains scheduled items.</p><label>Funds now (₹)<input id="opening" type="number" step=".01" min="0" required></label><label>Next payday<input id="payday" type="date" required></label><label>Extra essentials per day (₹)<input id="daily" type="number" step=".01" min="0" required></label><label>Emergency buffer (₹)<input id="buffer" type="number" min="0" step=".01" required></label><div class="buttons"><button type="button" class="close">Cancel</button><button class="primary">Confirm funds</button></div></form></dialog>
+<dialog id="confirm"><h2>Review your decision</h2><div id="details"></div><div class="buttons"><button id="discard">Discard</button><button class="primary" id="apply">Approve plan</button></div></dialog>
+<script src="/web/js/future.js"></script></body></html>

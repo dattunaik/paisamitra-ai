@@ -6,6 +6,6 @@ document.querySelectorAll('.demo').forEach(btn=>btn.onclick=async()=>{
   try{
     const res=await fetch('/journal/sample',{method:'POST',headers:{'X-Paisa':'1'}});
     if(!res.ok)throw Error((await res.json()).detail);
-    location.replace('/app');
+    location.replace(btn.id==='tour'?'/studio':'/app');
   }catch(e){msg.textContent=e.message;btn.disabled=false}
 });
