@@ -18,6 +18,8 @@ def install(app):
     async def guard(request,call_next):
         path=request.url.path
         if request.method=='POST':
+            if os.getenv('PM_DISABLE_LIVE')=='1' and path.rstrip('/') in ('/transcribe','/extract','/receipt','/journal/coach'):
+                return JSONResponse({'detail':'Voice, coach and scanning are disabled. Use manual entry.'},503)
             if request.headers.get('sec-fetch-site')=='cross-site':
                 return JSONResponse({'detail':'Use the app directly.'},403)
             if os.getenv('PM_PILOT')=='1':

@@ -29,6 +29,16 @@ def connect():
     CREATE TABLE IF NOT EXISTS users(
       id INTEGER PRIMARY KEY, name TEXT UNIQUE, salt BLOB, digest BLOB,
       cap INTEGER DEFAULT 100000, revision TEXT);
+    CREATE TABLE IF NOT EXISTS circles(owner INTEGER PRIMARY KEY,title TEXT,invite TEXT,expires INTEGER,role TEXT);
+    CREATE TABLE IF NOT EXISTS members(owner INTEGER,member INTEGER UNIQUE,role TEXT);
+    CREATE TABLE IF NOT EXISTS shared(id INTEGER PRIMARY KEY,owner INTEGER,author INTEGER,label TEXT,amount INTEGER,kind TEXT,day TEXT);
+    CREATE TRIGGER IF NOT EXISTS clear_circles AFTER DELETE ON users BEGIN
+      DELETE FROM shared WHERE owner=OLD.id OR author=OLD.id;
+      DELETE FROM members WHERE owner=OLD.id OR member=OLD.id;
+      DELETE FROM circles WHERE owner=OLD.id;
+    END;
+    CREATE TABLE IF NOT EXISTS studio(owner INTEGER PRIMARY KEY,data TEXT NOT NULL);
+    CREATE TRIGGER IF NOT EXISTS clear_studio AFTER DELETE ON users BEGIN DELETE FROM studio WHERE owner=OLD.id; END;
     CREATE TABLE IF NOT EXISTS live_access(owner INTEGER PRIMARY KEY);
     CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, owner INTEGER, expires INTEGER);
     CREATE TABLE IF NOT EXISTS expenses(

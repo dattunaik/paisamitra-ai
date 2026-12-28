@@ -17,7 +17,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 ROOT = Path(__file__).resolve().parents[1]
 load_dotenv(ROOT / ".env")
-app = FastAPI(title="PaisaMitra | Day 4", openapi_url=None if os.getenv("PM_PILOT")=="1" else "/openapi.json")
+app = FastAPI(title="PaisaMitra | 2.0 Preview", openapi_url=None if os.getenv("PM_PILOT")=="1" else "/openapi.json")
 from backend.database.journal import router
 app.include_router(router)
 from backend.services.receipts import router as receipt_router
@@ -191,3 +191,10 @@ app.include_router(planner_router)
 
 from backend.guard import install
 install(app)
+
+from backend.services.studio import router as studio_router
+app.include_router(studio_router)
+
+@app.get('/studio')
+def studio_page():
+    return FileResponse(ROOT / 'frontend/studio.html')
