@@ -9,7 +9,7 @@ async function journal(path,body){
 function change(path,body){
   run(async()=>{
     await journal(path,body);
-    location.reload();
+    location.replace(path==='/logout'?'/':'/app');
   });
 }
 el('access').onsubmit=e=>{
@@ -32,8 +32,19 @@ el('save').onclick=()=>{
 };
 function renderBook(){
   el('book').hidden=false;
-  if(!book.name){switchView('capture');return;}
-  el('identity').textContent=book.name;
+  if(!book.name){
+    switchView('capture');
+    if(location.search){
+      el('login').hidden=false;
+      const join=location.search==='?join';
+      el('password').autocomplete=join?'new-password':'current-password';
+      if(join)el('access').prepend(el('username').parentElement,el('password').parentElement,el('access').querySelector('[value=register]'));
+      el('heading').textContent=join?'Create an account':'Welcome back';
+      el('username').focus();
+    }
+    return;
+  }
+  el('identity').textContent=book.name.startsWith('sample-')?'Sample account':book.name;
   el('toggle').textContent='Sign out';
   el('limit').value=book.limit;
   el('hint').textContent=book.date+' IST · ₹'+Math.abs(Number(book.left)).toFixed(2)+
@@ -48,4 +59,4 @@ function renderBook(){
   el('result').textContent='Add new expenses only. Saved spending is included.';
 }
 switchView('capture');
-run(async()=>{book=await journal('');renderBook();});
+window.addEventListener('DOMContentLoaded',()=>run(async()=>{book=await journal('');renderBook();if(book.name)await loadPlan();}));

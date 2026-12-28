@@ -207,6 +207,7 @@ el('scenario').onsubmit=e=>{
     const r=await send('/scenario',{...reviewed,price:el('price').value,reserve:el('reserve').value});
     const money=n=>'₹'+Math.abs(Number(n)).toFixed(2);
     const result=el('projection');
+    comparePurchase(r);
     result.classList.toggle('warning',Number(r.shortfall)>0);
     const outcome=Number(r.after)<0?money(r.after)+' over today’s limit':money(r.after)+' left today';
     const option=Number(r.available)<Number(el('reserve').value)

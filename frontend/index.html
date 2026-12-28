@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PaisaMitra · Daily spending</title><link rel="stylesheet" href="/web/css/theme.css?v=29"><link rel="stylesheet" href="/web/css/night.css?v=29"></head>
+<title>PaisaMitra · Daily spending</title><link rel="stylesheet" href="/web/css/theme.css?v=40"><link rel="stylesheet" href="/web/css/night.css?v=40"><link rel="stylesheet" href="/web/css/studio.css"></head>
 <body>
 <header><div class="shell top">
 <div class="brand"><svg aria-hidden="true"
@@ -92,11 +92,11 @@
   <path d="M21.21 15.89A10 10 0 1 1 8 2.83" />
 </svg>
  Planning</button>
-<button data-view="capture"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v18M3 12h18"/></svg>Add expense</button></nav>
+<button data-view="goals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Goals</button><button data-view="capture"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v18M3 12h18"/></svg>Add expense</button></nav>
 <div id="book" hidden><span id="identity"></span><button id="toggle">Sign in or join</button></div>
 </div></header>
 <main class="shell">
-<div class="headline"><div><small id="stamp">PERSONAL FINANCE</small><h1 id="heading">How much is left <em>today?</em></h1></div>
+<a href="/" id="backHome">← Back to home</a><div id="trial" hidden>Sample workspace · Fictional expenses only · Session lasts one hour</div><div class="headline"><div><small id="stamp">PERSONAL FINANCE</small><h1 id="heading">How much is left <em>today?</em></h1></div>
 <button data-view="capture" id="add"><svg aria-hidden="true"
   class="lucide lucide-plus"
   xmlns="http://www.w3.org/2000/svg"
@@ -125,7 +125,7 @@
 <section class="balance"><div class="line"><h2 id="available">Available today</h2><b id="usage"></b></div>
 <strong id="availableValue"></strong><progress id="usedToday" aria-label="Daily budget used"></progress><small id="budgetNote"></small></section>
 <div class="metrics" id="metrics"></div></div>
-<div class="shortcuts"><button id="scanNow">Scan receipt</button><button data-view="planning">Check a purchase</button><button data-view="coach">Ask Voice Coach</button></div>
+<button id="brief" data-view="goals" hidden></button><div class="shortcuts"><button id="scanNow">Scan receipt</button><button data-view="planning">Check a purchase</button><button data-view="coach">Ask Voice Coach</button></div>
 <div class="panels">
 <section><div class="line"><h2>Spending activity</h2><div class="modes"><button id="lineMode" aria-pressed="true">Line</button><button id="barMode" aria-pressed="false">Bars</button></div></div><div class="plot" id="plot"><svg aria-hidden="true" id="trend" viewBox="0 0 700 140" preserveAspectRatio="none"></svg><div id="bars"></div></div><small id="dayInfo" aria-live="polite"></small></section>
 <section><div class="line"><h2>Category split</h2><small>Last 7 days</small></div><div class="split"><div id="ring"><b id="share"></b></div><div id="mix"></div></div><small id="finding"></small></section>
@@ -183,8 +183,23 @@
 </svg>
 </button></section>
 </div></div>
-<div data-panel="journal" hidden><section id="history"><h2>Saved expenses</h2><div class="filters"><input id="search" type="search" aria-label="Search saved expenses" placeholder="Search expenses or date">
+<div data-panel="goals" class="panels" hidden>
+<section><h2>What are you saving for?</h2><p>Track one goal at a time. Report what you’ve already set aside and update it as you go.</p>
+<form id="builder">
+<label>Goal name<input id="purpose" required maxlength="48" placeholder="A new laptop"></label>
+<label>Target (₹)<input id="target4" required type="number" step=".01" min=".01" max="99999999.99" placeholder="3000"></label>
+<label>Already saved (₹)<input id="bank4" required type="number" step=".01" min="0" value="0"></label>
+<label>Finish by (IST)<input id="deadline" required type="date"></label>
+<button>Build my plan →</button></form><button id="erase" hidden>Remove saved goal</button></section>
+<section id="proposal"><h2>Savings assistant</h2><p id="delta"></p><div id="advice" role="status"></div>
+<button id="approve" hidden>Approve and save goal</button><button id="use" hidden>Check a purchase →</button>
+<small>Based on confirmed entries. Daily targets include today. The assistant never moves money.</small></section></div>
+<div data-panel="journal" hidden><section id="history"><h2>Saved expenses</h2><a class="download" href="/journal/export">Export all expenses ↓ CSV</a><div class="filters"><input id="search" type="search" aria-label="Search saved expenses" placeholder="Search expenses or date">
 <select id="filter" aria-label="Filter category"><option value="">All categories</option></select></div>
+<details id="preferences"><summary>Daily limit &amp; account settings</summary>
+<form id="setLimit"><label>Daily limit (₹)<input id="newLimit" type="number" min=".01" max="99999999.99" step=".01" required></label><button>Update limit</button></form>
+<details id="danger"><summary>Delete my account</summary><p>This removes your journal, goal and sessions from the active database. Backups and exported files are separate.</p>
+<form id="closeAccount"><label>Current password<input id="confirmPass" type="password" required minlength="12" maxlength="128" autocomplete="current-password"></label><button>Delete permanently</button></form></details></details>
 <div id="records"></div></section></div>
 <div data-panel="coach" hidden><section id="voiceCoach" hidden>
 <div class="line"><h2>Voice Coach</h2><label for="replyLang">Reply language &nbsp;<select id="replyLang" aria-label="Answer language"><option value="en-IN">English</option><option value="te-IN">తెలుగు</option><option value="hi-IN">हिन्दी</option><option value="ta-IN">தமிழ்</option><option value="kn-IN">ಕನ್ನಡ</option><option value="ml-IN">മലയാളം</option><option value="mr-IN">मराठी</option><option value="bn-IN">বাংলা</option><option value="gu-IN">ગુજરાતી</option><option value="pa-IN">ਪੰਜਾਬੀ</option><option value="od-IN">ଓଡ଼ିଆ</option></select></label></div>
@@ -265,7 +280,7 @@
 <form id="review">
 <div class="budget"><div id="meter" hidden></div><div><label>Daily limit (₹)<input id="limit" type="number" step="0.01" min="0.01" value="1000" required></label>
 <div id="result" role="status">Start with a voice note or the local example.</div></div></div>
-<div id="rows"></div><p id="empty"><svg aria-hidden="true"
+<button id="manual" type="button">+ Add a row manually</button><div id="rows"></div><p id="empty"><svg aria-hidden="true"
   class="lucide lucide-receipt-text"
   xmlns="http://www.w3.org/2000/svg"
   width="24"
@@ -320,7 +335,7 @@
 <button id="preview">Check purchase</button>
 </form>
 <small id="heard"></small>
-<div id="projection" role="status"></div>
+<div id="projection" role="status"></div><div id="alternatives" hidden><p id="optionText"></p><button type="button" id="retryPrice">Try this price</button></div>
 <small>Based on today’s reviewed entries only. Voice uses the selected language and sends audio to Sarvam.</small>
 </section>
 <dialog id="editor"><form id="fix"><h2>Edit saved expense</h2>
@@ -350,4 +365,4 @@
   <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
 </svg>
 </template>
-<script src="/web/js/day.js?v=29"></script><script src="/web/js/insights.js?v=29"></script><script src="/web/js/coach.js?v=29"></script><script src="/web/js/layout.js?v=29"></script><script src="/web/js/book.js?v=29"></script><script src="/web/js/receipt.js?v=29"></script></body></html>
+<script src="/web/js/day.js?v=40"></script><script src="/web/js/insights.js?v=40"></script><script src="/web/js/coach.js?v=40"></script><script src="/web/js/layout.js?v=40"></script><script src="/web/js/book.js?v=40"></script><script src="/web/js/receipt.js?v=40"></script><script src="/web/js/planner.js"></script></body></html>

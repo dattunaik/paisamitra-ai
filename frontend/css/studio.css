@@ -1,0 +1,43 @@
+@import url(fonts.css);
+:root{--ink:#f8f3e8;--line:#284949;--soft:#193c3a;--muted:#afc5c2;--surface:#102d2d;--accent:#ff975a}
+body{font-family:Manrope,system-ui;background:radial-gradient(ellipse at top right,#013230,transparent 55%),#081e20}
+header{background:#062324}
+.brand svg,#add,#save,#mic,#hear,.promo button,#approve,#builder button{background:#ff782e;color:#09201f}
+nav button[aria-current]{background:#f3ebdd;color:#013230;box-shadow:none}
+.balance{background:#f3ebdd;color:#013230}
+.balance h2,#availableValue,.balance #usage{color:#013230}
+.balance #usedToday::-webkit-progress-value{background:#e9590f}
+.balance #usedToday::-moz-progress-bar{background:#e9590f}
+#trial{color:#ffc598;font-size:13px;margin:16px 0}
+#backHome,.download{color:#ffd2b5;display:inline-block;text-decoration:none;margin:13px 0;font-weight:700}
+.member #backHome{display:none}
+#builder{display:grid;gap:15px}
+#builder label{display:grid;gap:7px}
+#proposal strong{color:#ffae76;font-size:27px}
+#proposal progress{margin:18px 0 0;width:100%}
+#proposal p,#builder label{color:#daebe8}
+#manual,#use,#erase,#brief{background:#1e4240;color:#ffe3cc;margin:14px 0}
+#brief{width:100%;border:1px solid #3b605d;padding:12px}
+#proposal small{margin-top:18px}
+#history .download{padding-bottom:6px}
+#metrics svg{color:#ffae76}
+#plot:not(.columns) #bars button[aria-pressed=true] i{background:var(--accent)}
+#book #identity{white-space:normal;overflow-wrap:anywhere}
+#access input{width:100%}
+#login{margin-bottom:22px}
+#status:not(:empty){background:#fff2da;color:#542405}
+:focus-visible{outline:3px solid #ffb48a;outline-offset:3px}
+@media(max-width:999px){nav{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}nav button{padding:6px 0;flex-direction:column;font-size:12px}}
+@media(max-width:520px){nav button{font-size:10px;letter-spacing:-.25px}#metrics article strong{font-size:clamp(12px,3.7vw,19px)}.headline h1{font-size:24px}#mix div{font-size:12px}#top{gap:5px}}
+#preferences{padding:14px 0;border-block:1px solid var(--line);margin-bottom:15px}
+#preferences summary{cursor:pointer;font-weight:650}
+#preferences form{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin:16px 0}
+#preferences input{width:100%}
+#danger summary{color:#ffc3aa}
+#alternatives{padding:10px 0}
+#proposal p,[data-panel=goals] section>p{margin:10px 0 16px}
+#proposal h2{margin:8px 0}
+#advice p{margin:8px 0}
+#advice{padding:14px 0;border-top:1px solid var(--line)}
+#proposal #use{margin-left:5px}
+#builder button{margin-top:8px}

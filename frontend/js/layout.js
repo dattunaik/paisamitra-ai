@@ -1,4 +1,4 @@
-const titles={overview:'Spending overview',journal:'Expenses',coach:'Voice Coach',planning:'Planning',capture:'Add expenses'};
+const titles={goals:'Savings goals',overview:'Spending overview',journal:'Expenses',coach:'Voice Coach',planning:'Planning',capture:'Add expenses'};
 function switchView(name){
   const guest=!book.name;
   document.body.classList.toggle('member',!guest);
@@ -59,8 +59,8 @@ function drawOverview(daily,month,week,groups){
   const peak=Math.max(...daily.values(),1);
   const points=[...daily.values()].map((value,i)=>[50+i*100,130-value/peak*118]);
   const path='M'+points.map(p=>p.join(',')).join(' L');
-  el('trend').innerHTML='<defs><linearGradient id="wash" x2="0" y2="1"><stop stop-color="#63e4c0" stop-opacity=".33"/><stop offset="1" stop-color="#63e4c0" stop-opacity="0"/></linearGradient></defs>'+
-    '<path fill="url(#wash)" d="'+path+' L650 140 H50 Z"/><path stroke="#75e5c3" stroke-width="3" vector-effect="non-scaling-stroke" fill="none" d="'+path+'"/>';
+  el('trend').innerHTML='<defs><linearGradient id="wash" x2="0" y2="1"><stop stop-color="#ff924c" stop-opacity=".33"/><stop offset="1" stop-color="#ff924c" stop-opacity="0"/></linearGradient></defs>'+
+    '<path fill="url(#wash)" d="'+path+' L650 140 H50 Z"/><path stroke="#ff924c" stroke-width="3" vector-effect="non-scaling-stroke" fill="none" d="'+path+'"/>';
   function chart(bars){
     el('plot').classList.toggle('columns',bars);
     el('barMode').setAttribute('aria-pressed',String(bars));
@@ -86,7 +86,7 @@ function drawOverview(daily,month,week,groups){
     el('bars').append(button);
     if(date===book.date)button.click();
   }
-  const colors=['#74e3c0','#ffb579','#a797ff','#71bcff','#f9d86b','#f28fac'];
+  const colors=['#ff823c','#72d1bb','#a797ff','#71bcff','#f9d86b','#f28fac'];
   let angle=0;
   const stops=groups.map(([cat,value],i)=>{
     const row=node('div',''), dot=node('i','');
