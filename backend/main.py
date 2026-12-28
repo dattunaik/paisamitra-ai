@@ -17,12 +17,12 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 ROOT = Path(__file__).resolve().parents[1]
 load_dotenv(ROOT / ".env")
-app = FastAPI(title="PaisaMitra | Day 3")
+app = FastAPI(title="PaisaMitra | Day 4", openapi_url=None if os.getenv("PM_PILOT")=="1" else "/openapi.json")
 from backend.database.journal import router
 app.include_router(router)
 from backend.services.receipts import router as receipt_router
 app.include_router(receipt_router)
-app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"])
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1","localhost"] + (["testserver"] if os.getenv("PM_PILOT")!="1" else []) + [h.strip() for h in os.getenv("PM_HOSTS","").split(",") if h.strip()])
 app.mount("/web", StaticFiles(directory=ROOT / "frontend"), name="web")
 
 
@@ -50,7 +50,21 @@ class Review(Draft):
 
 
 @app.get("/")
-def home():
+def home(request: Request):
+    from backend.database import journal
+    from contextlib import closing
+    if request.cookies.get('pm_session'):
+        with closing(journal.connect()) as db:
+            if not journal.account(db,request):
+                response=FileResponse(ROOT / "frontend/home.html")
+                response.delete_cookie('pm_session')
+                return response
+        return workspace()
+    return FileResponse(ROOT / "frontend/home.html")
+
+
+@app.get("/app")
+def workspace():
     return FileResponse(ROOT / "frontend/index.html")
 
 
@@ -171,3 +185,9 @@ def scenario(body: Scenario):
 @app.post("/journal/coach")
 def voice_coach(body: coach.Query, request: Request, response: Response):
     return coach.handle(body,request,response,sarvam)
+
+from backend.services.planner import router as planner_router
+app.include_router(planner_router)
+
+from backend.guard import install
+install(app)

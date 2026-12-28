@@ -29,6 +29,7 @@ def connect():
     CREATE TABLE IF NOT EXISTS users(
       id INTEGER PRIMARY KEY, name TEXT UNIQUE, salt BLOB, digest BLOB,
       cap INTEGER DEFAULT 100000, revision TEXT);
+    CREATE TABLE IF NOT EXISTS live_access(owner INTEGER PRIMARY KEY);
     CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, owner INTEGER, expires INTEGER);
     CREATE TABLE IF NOT EXISTS expenses(
       id INTEGER PRIMARY KEY, owner INTEGER, label TEXT, amount INTEGER, day TEXT);
@@ -114,7 +115,7 @@ def access(body: Credentials, request: Request, response: Response):
         db.execute("DELETE FROM sessions WHERE expires<=? OR token=?",
                    (time.time(), fingerprint(request.cookies.get("pm_session",""))))
         db.execute("INSERT INTO sessions VALUES(?,?,?)", (fingerprint(token),uid,int(time.time())+28800))
-        response.set_cookie("pm_session",token,max_age=28800,httponly=True,samesite="strict")
+        response.set_cookie("pm_session",token,max_age=28800,httponly=True,samesite="strict",secure=request.url.scheme=="https")
         return {"ok":True}
 
 

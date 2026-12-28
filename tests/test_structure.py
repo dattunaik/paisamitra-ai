@@ -15,7 +15,7 @@ class Structure(unittest.TestCase):
 
     def test_assets(self):
         client = TestClient(app)
-        html = client.get("/").text
+        html = client.get("/app").text
         for path in ["/web/js/layout.js", "/web/css/night.css", "/web/js/coach.js"]:
             self.assertIn(path, html)
             self.assertEqual(client.get(path).status_code, 200)
