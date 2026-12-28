@@ -1,5 +1,5 @@
 <div align="center">
-  <h1>PaisaMitra AI</h1>
+  <h1>PaisaMitra AI · 2.0 preview</h1>
   <p><strong>Voice-first budgeting for India</strong><br>
   Speak an expense. Check what’s left. See whether your next purchase fits your savings goal.</p>
   <p>
@@ -10,6 +10,18 @@
     <a href="docs/PILOT.md">Deployment</a>
   </p>
 </div>
+
+## Can the weekend trip wait?
+
+With ₹18,000 on hand, a ₹5,000 trip looks affordable. Rent and ten days of essentials would leave nothing for emergencies. Protect ₹2,000 and the trip ceiling drops to **₹3,000**. Add an electricity bill of ₹600 and it falls to **₹2,400**.
+
+Run `Start-PaisaMitra.cmd` and choose **Try the ₹5,000 trip challenge**. Approve the smaller comparison, then add the bill under **Calendar**. **Activity** keeps the original decision visible for review.
+
+[![Payday projection and adjustable trip comparison](docs/Payday.png)](docs/Payday.png)
+
+[Preview guide and limits](docs/RELEASE-2.md) · [Full proposed roadmap](docs/ROADMAP.md)
+
+## Daily dashboard
 
 [![PaisaMitra sample dashboard showing ₹1,210 available today, seven days of spending and a category breakdown](docs/Overview-Desktop.png)](docs/Overview-Desktop.png)
 
@@ -38,7 +50,7 @@ cd paisamitra-ai
 **Windows PowerShell**
 
 ```powershell
-.\Start-Day4.cmd
+.\Start-PaisaMitra.cmd
 ```
 
 The launcher prepares the virtual environment, installs dependencies, runs the tests and opens the app in your browser. It tries port 8000 first and prints the address it uses.
