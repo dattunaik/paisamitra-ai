@@ -1,0 +1,12 @@
+**
+!backend/
+!backend/**
+!frontend/
+!frontend/**
+!demo/
+!demo/**
+!main.py
+!manage.py
+!requirements.txt
+**/__pycache__/
+**/*.pyc

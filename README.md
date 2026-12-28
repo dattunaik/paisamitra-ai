@@ -8,6 +8,12 @@
   <a href="#build-journal">Build journal</a>
 </p>
 
+## Day 4 · Product preview
+
+[Landing page](docs/Home.png) · [Savings assistant](docs/Goals.png) · [Architecture](docs/modules.md) · [Pilot deployment](docs/PILOT.md) · [Day 4 walkthrough](docs/build-log/2026-12-28.md)
+
+On Windows with Python 3.11, run **Start-Day4.cmd**. Click **Explore demo** to open a fictional account. Try **Goals** to preview a daily reserve. Only approval saves the goal. In **Expenses**, download your CSV or change the daily limit. The Plus price is illustrative and no billing is active.
+
 **Can I spend ₹400 on dinner and still put ₹250 aside today?**
 
 With a ₹1,000 daily limit and ₹315 already spent, dinner would leave **₹285**. That covers the reserve with ₹35 to spare. PaisaMitra lets you try a different price before you decide.
@@ -28,7 +34,7 @@ py -3.11 -m venv venv
 .\venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8000
 ```
 
-Open [PaisaMitra](http://127.0.0.1:8000/). For a first run without an API key, choose **Try local example**, then **Check remaining money**. The ₹700 sample leaves ₹300 of the default ₹1,000 limit.
+Open [PaisaMitra](http://127.0.0.1:8000/). For a first run without an API key, choose **Try a guest calculation**, **Try local example**, then **Check remaining money**. The ₹700 sample leaves ₹300 of the default ₹1,000 limit.
 
 ## Explore a sample month
 
@@ -95,7 +101,7 @@ The dashboard uses IST calendar dates. **Available today** is the daily limit mi
 .\venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-The Day 3 suite contains 67 tests covering calculations, access boundaries, receipt handling and multilingual routing. Tests simulate external calls. Live translation and pronunciation still need checks with fluent speakers. Explore the [local API documentation](http://127.0.0.1:8000/docs) while the server is running.
+The Day 4 suite contains 83 tests covering calculations, access boundaries, receipt handling and multilingual routing. Tests simulate external calls. Live translation and pronunciation still need checks with fluent speakers. Explore the [local API documentation](http://127.0.0.1:8000/docs) while the server is running.
 
 ## Build journal
 

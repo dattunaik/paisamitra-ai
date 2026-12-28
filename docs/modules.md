@@ -2,6 +2,9 @@
 
 | Path | Responsibility |
 | --- | --- |
+| backend/guard.py | Pilot controls, request policy and response headers |
+| backend/services/planner.py | Savings calculations, sample account, CSV and deletion |
+| frontend/home.html | Product page and pricing |
 | backend/main.py | FastAPI, static mounts, transcription, expense parsing and budget endpoints |
 | backend/database/journal.py | SQLite state, session handling and journal routes |
 | backend/services/coach.py | Spending questions, translation and audio |
