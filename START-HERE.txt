@@ -1,0 +1,7 @@
+PaisaMitra 4.0 | Investor preview for Windows and Python 3.11
+Extract into a NEW folder outside your Git checkout.
+Run Start-Demo.cmd and allow installation and tests. Use the URL printed by the server.
+Open Kabir under Young professional. No credentials needed.
+For a new account, use a separate browser profile and choose Create a local account.
+Read README.md for the walkthrough. Ctrl+C stops the server.
+Start-PaisaMitra.cmd runs the separate regular local app. Never share .env or real financial data.

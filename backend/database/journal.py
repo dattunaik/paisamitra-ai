@@ -13,6 +13,7 @@ from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel, Field, SecretStr
 
 DB = Path(__file__).resolve().parents[2] / "private_data" / "journal.sqlite3"
+COOKIE="pm_session"
 router = APIRouter(prefix="/journal")
 IST = timezone(timedelta(hours=5, minutes=30))
 
@@ -37,6 +38,8 @@ def connect():
       DELETE FROM members WHERE owner=OLD.id OR member=OLD.id;
       DELETE FROM circles WHERE owner=OLD.id;
     END;
+    CREATE TABLE IF NOT EXISTS portfolio(id INTEGER PRIMARY KEY AUTOINCREMENT,owner INTEGER,kind TEXT,name TEXT COLLATE NOCASE,amount INTEGER,progress INTEGER,UNIQUE(owner,kind,name));
+    CREATE TRIGGER IF NOT EXISTS clear_portfolio AFTER DELETE ON users BEGIN DELETE FROM portfolio WHERE owner=OLD.id; END;
     CREATE TABLE IF NOT EXISTS studio(owner INTEGER PRIMARY KEY,data TEXT NOT NULL);
     CREATE TRIGGER IF NOT EXISTS clear_studio AFTER DELETE ON users BEGIN DELETE FROM studio WHERE owner=OLD.id; END;
     CREATE TABLE IF NOT EXISTS live_access(owner INTEGER PRIMARY KEY);
@@ -46,6 +49,8 @@ def connect():
     CREATE INDEX IF NOT EXISTS by_owner ON expenses(owner,day);
     """)
     db.execute("BEGIN IMMEDIATE")
+    if "headcount" not in {r["name"] for r in db.execute("PRAGMA table_info(shared)")}:
+        db.execute("ALTER TABLE shared ADD COLUMN headcount INTEGER")
     if "category" not in {r["name"] for r in db.execute("PRAGMA table_info(expenses)")}:
         db.execute("ALTER TABLE expenses ADD COLUMN category TEXT")
     db.commit()
@@ -57,7 +62,7 @@ def fingerprint(token):
 
 
 def account(db, request):
-    key = fingerprint(request.cookies.get("pm_session", ""))
+    key = fingerprint(request.cookies.get(COOKIE, ""))
     return db.execute("""SELECT u.* FROM users u JOIN sessions s ON s.owner=u.id
                          WHERE s.token=? AND expires>?""", (key, time.time())).fetchone()
 
@@ -123,9 +128,9 @@ def access(body: Credentials, request: Request, response: Response):
         uid = db.execute("SELECT id FROM users WHERE name=?", (name,)).fetchone()[0]
         token = secrets.token_urlsafe(32)
         db.execute("DELETE FROM sessions WHERE expires<=? OR token=?",
-                   (time.time(), fingerprint(request.cookies.get("pm_session",""))))
+                   (time.time(), fingerprint(request.cookies.get(COOKIE,""))))
         db.execute("INSERT INTO sessions VALUES(?,?,?)", (fingerprint(token),uid,int(time.time())+28800))
-        response.set_cookie("pm_session",token,max_age=28800,httponly=True,samesite="strict",secure=request.url.scheme=="https")
+        response.set_cookie(COOKIE,token,max_age=28800,httponly=True,samesite="strict",secure=request.url.scheme=="https")
         return {"ok":True}
 
 
@@ -133,8 +138,8 @@ def access(body: Credentials, request: Request, response: Response):
 def logout(request: Request, response: Response):
     require_action(request)
     with closing(connect()) as db:
-        db.execute("DELETE FROM sessions WHERE token=?", (fingerprint(request.cookies.get("pm_session","")),))
-    response.delete_cookie("pm_session")
+        db.execute("DELETE FROM sessions WHERE token=?", (fingerprint(request.cookies.get(COOKIE,"")),))
+    response.delete_cookie(COOKIE)
     return {"ok":True}
 
 

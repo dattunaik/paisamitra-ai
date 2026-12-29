@@ -17,7 +17,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 ROOT = Path(__file__).resolve().parents[1]
 load_dotenv(ROOT / ".env")
-app = FastAPI(title="PaisaMitra | 2.0 Preview", openapi_url=None if os.getenv("PM_PILOT")=="1" else "/openapi.json")
+app = FastAPI(title="PaisaMitra | 3.1 Local Preview", openapi_url=None if os.getenv("PM_PILOT")=="1" else "/openapi.json")
 from backend.database.journal import router
 app.include_router(router)
 from backend.services.receipts import router as receipt_router
@@ -53,13 +53,13 @@ class Review(Draft):
 def home(request: Request):
     from backend.database import journal
     from contextlib import closing
-    if request.cookies.get('pm_session'):
+    if request.cookies.get(journal.COOKIE):
         with closing(journal.connect()) as db:
             if not journal.account(db,request):
                 response=FileResponse(ROOT / "frontend/home.html")
-                response.delete_cookie('pm_session')
+                response.delete_cookie(journal.COOKIE)
                 return response
-        return workspace()
+        return FileResponse(ROOT / 'frontend/discover.html')
     return FileResponse(ROOT / "frontend/home.html")
 
 
@@ -182,6 +182,21 @@ def scenario(body: Scenario):
     }.items()}
 
 
+
+@app.get("/journal/summary")
+def mitra_summary(request: Request, response: Response,
+                  topic: Literal["today","month","top_today","week"],
+                  language: Literal["en-IN","te-IN","hi-IN"]):
+    from contextlib import closing
+    from backend.database import journal
+    response.headers["Cache-Control"]="no-store"
+    with closing(journal.connect()) as db:
+        db.execute("BEGIN")
+        user=journal.account(db,request)
+        if not user:
+            raise HTTPException(401,"Open a sample or sign in again.")
+        return {"text":coach.answer(journal.state(db,user),topic,language)}
+
 @app.post("/journal/coach")
 def voice_coach(body: coach.Query, request: Request, response: Response):
     return coach.handle(body,request,response,sarvam)
@@ -198,3 +213,21 @@ app.include_router(studio_router)
 @app.get('/studio')
 def studio_page():
     return FileResponse(ROOT / 'frontend/studio.html')
+
+from backend.services.local import router as local_router
+app.include_router(local_router)
+
+@app.get('/discover')
+def discover():
+    return FileResponse(ROOT/'frontend/discover.html')
+
+@app.get('/sandbox')
+def sandbox():
+    return FileResponse(ROOT/'frontend/sandbox.html')
+
+@app.get('/operator')
+def operator():
+    return FileResponse(ROOT/'frontend/operator.html')
+
+from backend.services.portfolio import router as portfolio_router
+app.include_router(portfolio_router)

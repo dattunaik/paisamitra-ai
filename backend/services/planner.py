@@ -126,7 +126,9 @@ def export(request: Request):
 
 
 @router.post('/sample')
-def sample(request: Request,response: Response):
+def sample(request: Request,response: Response,profile:int=0):
+    from .profiles import setup,PROFILES
+    if not 0<=profile<len(PROFILES):raise HTTPException(422,'Unknown sample.')
     j.require_action(request)
     with closing(j.connect()) as db,db:
         db.execute('BEGIN IMMEDIATE')
@@ -144,10 +146,13 @@ def sample(request: Request,response: Response):
                        ('sample-'+secrets.token_hex(8),secrets.token_bytes(16),secrets.token_bytes(32),secrets.token_hex(16))).lastrowid
         db.executemany('INSERT INTO expenses(owner,label,amount,day,category) VALUES(?,?,?,?,?)',
                        ((uid,*row) for row in expenses(j.today())))
+        setup(db,uid,profile,j.today())
+        from demo.portfolio import demo
+        demo(db,uid,PROFILES[profile][2],PROFILES[profile][3])
         token=secrets.token_urlsafe(32)
         db.execute('INSERT INTO trials VALUES(?,?)',(uid,now+3600))
         db.execute('INSERT INTO sessions VALUES(?,?,?)',(j.fingerprint(token),uid,now+3600))
-        response.set_cookie('pm_session',token,max_age=3600,httponly=True,samesite='strict',secure=request.url.scheme=='https')
+        response.set_cookie(j.COOKIE,token,max_age=3600,httponly=True,samesite='strict',secure=request.url.scheme=='https')
         return {'ok':True}
 
 
@@ -169,5 +174,5 @@ def close_account(body: Removal, request: Request, response: Response):
         for table in ('live_access','sessions','expenses','goals','trials'):
             db.execute(f'DELETE FROM {table} WHERE owner=?',(user['id'],))
         db.execute('DELETE FROM users WHERE id=?',(user['id'],))
-    response.delete_cookie('pm_session')
+    response.delete_cookie(j.COOKIE)
     return {'ok':True}

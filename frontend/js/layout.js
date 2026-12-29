@@ -1,6 +1,7 @@
 const titles={goals:'Savings goals',overview:'Spending overview',journal:'Expenses',coach:'Voice Coach',planning:'Planning',capture:'Add expenses'};
 function switchView(name){
   const guest=!book.name;
+  if(!guest)window.pmCurrent?.('/app?view='+name);
   document.body.classList.toggle('member',!guest);
   if(guest)name='capture';
   document.querySelector('nav').hidden=guest;

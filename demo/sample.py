@@ -14,6 +14,11 @@ WEEK = [
 
 def expenses(date):
     rng = random.Random(2712)
+    for offset in range(182,29,-1):
+        day = (date - timedelta(days=offset)).isoformat()
+        for label, amount, category in rng.sample(WEEK[offset % 7], 2):
+            yield label, amount*100, day, category
+    rng = random.Random(2712)
     for offset in range(29,-1,-1):
         day = (date - timedelta(days=offset)).isoformat()
         if offset < 7:

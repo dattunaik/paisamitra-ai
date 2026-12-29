@@ -37,7 +37,7 @@ class Product(unittest.TestCase):
 
     def test_sample(self):
         self.sample()
-        self.assertEqual(len(self.read()['items']),120)
+        self.assertEqual(len(self.read()['items']),426)
         self.assertEqual(self.client.post('/journal/sample').status_code,409)
         self.assertEqual(self.plan().json()['week'],726800)
 

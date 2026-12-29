@@ -9,3 +9,7 @@ document.querySelectorAll('.demo').forEach(btn=>btn.onclick=async()=>{
     location.replace(btn.id==='tour'?'/studio':'/app');
   }catch(e){msg.textContent=e.message;btn.disabled=false}
 });
+
+const dinner=document.getElementById('dinner');
+dinner.oninput=()=>{const v=250-dinner.value;document.getElementById('dinnerOut').textContent='₹'+dinner.value+' dinner · ₹'+Math.abs(v)+(v>=0?' left after the ride':' short for the ride and dinner')};
+dinner.oninput();

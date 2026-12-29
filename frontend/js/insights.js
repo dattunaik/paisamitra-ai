@@ -69,7 +69,7 @@ function dashboard(){
       };
       row.append(title,edit,del);records.append(row);
     }
-    if(!records.children.length)records.textContent='No matching expenses.';
+    if(!records.children.length)records.textContent=book.items.length?'No matching expenses.':'Your journal is ready. Choose Add expense to record your first purchase.';
   }
   el('closeEdit').onclick=()=>el('editor').close();
   el('search').oninput=el('filter').onchange=list;

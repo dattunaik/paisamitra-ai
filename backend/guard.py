@@ -56,6 +56,8 @@ def install(app):
         response.headers.update({'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer',
          'Content-Security-Policy':"default-src 'self'; style-src 'self' 'unsafe-inline'; media-src 'self' data: blob:; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
          'Permissions-Policy':'camera=(), microphone=(self), geolocation=()'})
+        if path=="/sandbox":
+            response.headers["Content-Security-Policy"]+="; script-src 'self' https://checkout.razorpay.com; frame-src https://*.razorpay.com; connect-src 'self' https://*.razorpay.com; font-src 'self' data:"
         if not path.startswith('/web/'):
             response.headers['Cache-Control']='no-store'
         return response

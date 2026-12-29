@@ -6,30 +6,31 @@
 <body>
 <header class="wrap"><a class="logo" href="/">PaisaMitra</a>
 <nav><a href="#product">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQs</a></nav>
-<div><a href="/app?login" class="signin">Sign in</a><a class="pill" href="/app?join">Start free <span>↗</span></a></div></header>
+<div><a href="/app?login" class="signin">Sign in</a><a class="pill" href="/discover">See profiles <span>↗</span></a></div></header>
 <main>
 <div class="hero wrap">
 <div class="pitch">
 <small><i></i> Voice-first budgeting for India</small>
-<h1>Talk money.<br><em>Save smarter.</em></h1>
-<p>Speak your expenses in your own language. See what’s left today and check your next purchase against your savings goal.</p>
-<div class="actions"><a class="pill orange" href="/app?join">Get started free <span>→</span></a><button class="demo"><span>▷</span> Explore demo</button></div>
-<div class="fine"><button class="demo" id="tour">Try the ₹5,000 trip challenge →</button></div><br><div class="fine">No bank connection needed &nbsp; · &nbsp; No card required</div>
+<h1>Before you spend,<br><em>ask Mitra.</em></h1>
+<p>See how much you can spend before payday, after bills, savings and the plans you’ve already made.</p>
+<div class="actions"><a class="pill orange" href="/app?join">Get started free <span>→</span></a><a class="pill demoLink" href="/discover">Explore demo <span>↗</span></a></div><div class="fine">No bank connection needed &nbsp; · &nbsp; No card required</div>
 </div>
 <div class="scene"><img src="/web/wallet.png" fetchpriority="high" alt="Teal wallet and rupee coins on a stone pedestal">
-<div class="float"><b>₹</b><div>Available today<strong>₹1,210.00</strong></div><svg viewBox="0 0 90 40" aria-hidden="true"><path d="M2 36L16 22 31 27 46 12 58 20 71 9 87 4" stroke="#027868" stroke-width="3" fill="none"/></svg></div>
+<div class="float"><b>₹</b><div>Room until payday<strong>₹3,000</strong></div><svg viewBox="0 0 90 40" aria-hidden="true"><path d="M2 36L16 22 31 27 46 12 58 20 71 9 87 4" stroke="#027868" stroke-width="3" fill="none"/></svg></div>
 </div></div>
 <div class="band"><div class="wrap"><b>Powered by Sarvam AI</b><span>తెలుగు</span><span>हिन्दी</span><span>தமிழ்</span><span>ಕನ್ನಡ</span><span>বাংলা</span><a href="#languages">11 languages ↗</a></div></div>
 <div id="product" class="wrap block">
-<small>How it works</small><h2>How much is left for dinner?</h2>
+<small>How it works</small><h2>Talk money. Plan dinner.</h2>
 <div class="steps"><article><b>01 / Capture</b><h3>Say it naturally.</h3>“Lunch was ₹200 and petrol was ₹500.” Speak, scan an INR receipt or type a purchase. Review the details before saving.</article>
 <article><b>02 / Review</b><h3>See what’s left.</h3>With a ₹1,000 daily limit and ₹700 spent, you have ₹300 left. Ask Voice Coach where the money went.</article>
 <article><b>03 / Plan</b><h3>Protect your goal.</h3>Keep ₹50 for the ride home. Dinner can cost up to ₹250. Change the price in Planning without recording a purchase.</article></div>
 <a class="pill" href="/app">Try a guest calculation →</a></div>
-<div id="pricing"><div class="wrap block"><small>Pricing</small><h2>Start with the essentials.</h2>
+<div class="wrap"><div class="trial4"><small>Try a purchase · Example only</small><h3>How much can dinner cost?</h3><p>₹300 available today · ₹50 reserved for the ride home</p><label>Dinner price <input id="dinner" type="range" min="50" max="400" step="10" value="200"></label><p id="dinnerOut" aria-live="polite"></p></div></div><div id="pricing"><div class="wrap block"><small>Pricing</small><h2>Start with the essentials.</h2>
 <div class="plans"><article><b>Personal</b><h3>₹0 <sub>/ month</sub></h3><p>Daily budgets, expense history, dashboard, CSV exports and a savings goal. Live Sarvam services require a configured key and may use credits.</p><a class="pill" href="/app?join">Create an account →</a></article>
-<article><b>Plus · Proposed pricing</b><h3>₹99 <sub>/ month</sub></h3><p>Planned for households that want shared budgets, multiple goals and scheduled reports. No subscriptions or charges during preview.</p><button class="demo pill orange">Explore the free demo →</button></article></div></div></div>
+<article><b>Plus · Proposed pricing</b><h3>₹99 <sub>/ month</sub></h3><p>Individual forecasts, purchase reservations, salary simulations and reports. Test payments only. No live charges.</p><a class="pill orange" href="/discover">Explore the free demo →</a></article>
+<article><b>Family · Proposed pricing</b><h3>₹149 <sub>/ month</sub></h3><p>Shared household records and member roles alongside personal planning. Preview only, with no live charges.</p><a class="pill" href="/discover">Try a household example →</a></article></div></div></div>
 <div id="faq" class="wrap block"><small>FAQs</small><h2>Good to know.</h2>
+<details><summary>How much is left today?</summary>Spending insights subtracts confirmed expenses from your daily limit. Overview shows a separate amount you can reserve through payday after planned costs and protected funds.</details>
 <details id="languages"><summary>Which languages can I use?</summary>Voice entry and Coach offer Telugu, Hindi, Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia and English. Navigation is in English.</details>
 <details><summary>What happens to my data?</summary>Confirmed expenses and goals are stored on the server in SQLite. Voice, extraction, translation, playback and receipt features can send audio, text or images to Sarvam. Use fictional data in this preview. Sample accounts expire after an hour and are cleared on the next demo launch.</details>
 <details><summary>Can PaisaMitra transfer my money?</summary>No. Savings targets and purchase previews are calculations. Your bank balance never changes.</details>

@@ -9,7 +9,7 @@ async function journal(path,body){
 function change(path,body){
   run(async()=>{
     await journal(path,body);
-    location.replace(path==='/logout'?'/':'/app');
+    location.replace(path==='/logout'?'/':path==='/access'?'/discover':'/app');
   });
 }
 el('access').onsubmit=e=>{
@@ -40,6 +40,19 @@ function renderBook(){
       el('password').autocomplete=join?'new-password':'current-password';
       if(join)el('access').prepend(el('username').parentElement,el('password').parentElement,el('access').querySelector('[value=register]'));
       el('heading').textContent=join?'Create an account':'Welcome back';
+      if(['?login','?join'].includes(location.search)){
+       document.body.classList.add('access4');
+       const form=el('access'),card=el('login');
+       card.prepend(el('heading'));card.append(el('status'));
+       document.body.append(card);
+       const back=document.createElement('a');back.href='/';back.textContent='₹　PaisaMitra';card.prepend(back);
+       form.querySelector('[value='+(join?'login':'register')+']').remove();
+       const swap=document.createElement('a');swap.href=join?'/app?login':'/app?join';swap.textContent=join?'Already registered? Sign in':'New here? Create an account';card.append(swap);
+       const show=document.createElement('button');show.type='button';show.textContent='Show password';
+       show.onclick=()=>{const p=el('password');p.type=p.type==='password'?'text':'password';show.textContent=p.type==='password'?'Show password':'Hide password'};
+       el('password').parentElement.after(show);
+       const demo=document.createElement('a');demo.href='/discover';demo.textContent='Explore fictional profiles →';card.append(demo)
+      }
       el('username').focus();
     }
     return;
@@ -52,7 +65,9 @@ function renderBook(){
   el('history').hidden=false;
   el('history').querySelector('h2').textContent='Saved expenses ('+book.items.length+')';
   dashboard();
-  switchView('overview');
+  const tab=new URLSearchParams(location.search).get('view');
+  if(location.search.includes('settings=1')){el('preferences').open=true;setTimeout(()=>el('preferences').scrollIntoView({block:'center'}),250)}
+  switchView(Object.hasOwn(titles,tab)?tab:'overview');
   el("voiceCoach").hidden=false;
   reviewed={entries:[],limit:book.limit,saved:book.spent};
   el('plan').hidden=false;

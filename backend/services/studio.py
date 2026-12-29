@@ -39,7 +39,7 @@ class Deal(Payload):
     remind:bool=True
 class Command(Payload):
     version:str
-    op:Literal['base','paid','event','remove','pause','preview','approve','reject','cancel','snooze','import','undo','rule','revoke','reset','clear']
+    op:Literal['base','reserve','settle','release','match','paid','event','remove','pause','preview','approve','reject','cancel','snooze','import','undo','rule','revoke','reset','clear']
     data:dict=Field(default_factory=dict)
     key:str=Field(default='',max_length=80)
 class Sheet(Payload):
@@ -147,12 +147,13 @@ def act(body:Command,request:Request):
         today=j.today()
         version=u['revision']+str(today)
         action=next((x for x in p['actions'] if x['id']==key),None)
-        if op=='approve' and action and action['status']=='approved':
+        if action and (op,action['status']) in [('approve','approved'),('reserve','reserved'),('settle','spent'),('release','released')]:
             return view(db,u,p)
         require(body.version==version,'Journal changed. Reload and review again.',409)
         label=op
         if op=='reset':
             require(u['name'].startswith('sample-'),'Sample accounts only.',403)
+            require(not any(a['status']=='reserved' for a in p['actions']),'Release active holds before reset.')
             p=seed(True)
             p['baseline']=total(db,u)
         elif op=='base':
@@ -172,6 +173,21 @@ def act(body:Command,request:Request):
             if op=='remove':p['events'].remove(e)
             else:e['paused']=not e.get('paused')
             label=('Removed' if op=='remove' else 'Paused' if e['paused'] else 'Resumed')+' · '+e['name']
+        elif op in ('settle','release'):
+            require(action and action['status']=='reserved','Hold unavailable.',409)
+            if op=='settle':
+                db.execute('INSERT INTO expenses(owner,day,label,amount,category) VALUES(?,?,?,?,?)',
+                           (u['id'],str(today),action['name'],action['amount'],j.classify(action['name'])))
+            action.update(status='spent' if op=='settle' else 'released',reminder=None)
+            label=action['status'].title()+' · '+action['name']
+        elif op=='match':
+            e=next((x for x in p['events'] if x['id']==key),None)
+            require(e and e['kind']=='bill' and e['repeat']=='once' and not e.get('paused'),'Choose an active one-time bill.')
+            row=db.execute('SELECT * FROM expenses WHERE owner=? AND id=?',(u['id'],int(body.data.get('id',0)) if type(body.data.get('id'))==int and 0<body.data['id']<2**63 else 0)).fetchone()
+            require(row and row['amount']==e['amount'] and row['day']==e['date'] and row['label'].casefold()==e['name'].casefold() and row['id'] not in p.get('matched',[]),'Exact unused match required.',409)
+            p.setdefault('matched',[]).append(row['id'])
+            p['events'].remove(e)
+            label='Matched · '+e['name']
         elif op=='paid':
             e=next((x for x in p['events'] if x['id']==key),None)
             require(e and e['kind']=='bill' and e['repeat']=='once' and e['date']>=str(today) and not e.get('paused'),'Select an active upcoming one-time bill.')
@@ -188,7 +204,7 @@ def act(body:Command,request:Request):
             p['proposal']=dict(key=key,data=deal.model_dump(mode='json'),expires=int(time.time())+600,version=version)
             persist(db,u,p)
             return dict(**check,version=version,key=key)
-        elif op=='approve':
+        elif op in ('approve','reserve'):
             deal=validate(Deal,body.data)
             proposal=p.get('proposal',{})
             require(proposal.get('key')==key and proposal.get('version')==version and proposal.get('data')==deal.model_dump(mode='json') and proposal.get('expires',0)>time.time() and not action,'Refresh the proposal.',409)
@@ -196,16 +212,18 @@ def act(body:Command,request:Request):
             require(str(today)<=str(deal.date)<p['payday'] and deal.amount>0,'Check purchase date or price.')
             check=compare(proj,deal.amount,str(deal.date))
             require(check['difference']>=0 and not check['prior'],'Choose a smaller amount or review your plan.',409)
+            if op=='reserve':
+                require(deal.amount<=proj['cap'],'A hold protects funds immediately. Lower the amount.',409)
             require(len(p['actions'])<100,'Clear inactive plans first.')
-            p['actions'].insert(0,dict(id=key,**deal.model_dump(mode='json'),status='approved',reminder=str(deal.date) if deal.remind else None))
-            label='Approved comparison · '+deal.name
+            p['actions'].insert(0,dict(id=key,**deal.model_dump(mode='json'),status='reserved' if op=='reserve' else 'approved',reminder=str(deal.date) if deal.remind else None))
+            label=('Reserved · ' if op=='reserve' else 'Approved comparison · ')+deal.name
         elif op in ('cancel','snooze'):
             require(action and action['status']=='approved','Plan unavailable.',404)
             if op=='cancel':action.update(status='cancelled',reminder=None)
             else:action['reminder']=str(today+timedelta(days=1))
             label=op.title()+' · '+action['name']
         elif op=='clear':
-            p['actions']=[a for a in p['actions'] if a['status']=='approved' and a['date']>=str(today)]
+            p['actions']=[a for a in p['actions'] if a['status']=='reserved' or (a['status']=='approved' and a['date']>=str(today))]
         elif op=='rule':
             r=validate(Rule,body.data)
             require(r.category in j.RULES and len(p['rules'])<100)
@@ -226,7 +244,7 @@ def act(body:Command,request:Request):
             db.executemany('DELETE FROM expenses WHERE id=? AND owner=?',[(i,u['id']) for i in p.pop('batch')])
             label='Undid import'
         elif op=='revoke':
-            db.execute('DELETE FROM sessions WHERE owner=? AND token<>?',(u['id'],j.fingerprint(request.cookies['pm_session'])))
+            db.execute('DELETE FROM sessions WHERE owner=? AND token<>?',(u['id'],j.fingerprint(request.cookies[j.COOKIE])))
             label='Signed out other devices'
         elif op=='reject':
             label='Discarded purchase proposal'
@@ -289,8 +307,9 @@ def circle(body:Circle,request:Request):
                 require(m['role']!='viewer','Read-only membership.',403)
                 if body.op=='post':
                     require(body.amount>0)
-                    db.execute('INSERT INTO shared(owner,author,label,amount,kind,day) VALUES(?,?,?,?,?,?)',
+                    post=db.execute('INSERT INTO shared(owner,author,label,amount,kind,day) VALUES(?,?,?,?,?,?)',
                                (owner,uid,body.label,body.amount,body.kind,str(j.today())))
+                    db.execute('UPDATE shared SET headcount=(SELECT count(*) FROM members WHERE owner=?) WHERE id=?',(owner,post.lastrowid))
                 else:
                     db.execute('DELETE FROM shared WHERE owner=? AND id=? AND (author=? OR owner=?)',(owner,body.number,uid,uid))
         m=db.execute('SELECT * FROM members WHERE member=?',(uid,)).fetchone()

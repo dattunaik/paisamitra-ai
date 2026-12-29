@@ -44,8 +44,10 @@ def forecast(plan, today, journal_delta=0):
             lines.append(dict(date=d.isoformat(),bills=due,income=income,low=low,close=balance,
                               labels=[x['name'] for x in bills]))
     floor=plan['buffer']+sum(e['amount'] for e in plan['events'] if e['kind']=='goal' and not e.get('paused'))
+    held=sum(a['amount'] for a in plan.get('actions',[]) if a['status']=='reserved')
+    floor+=held
     n=min(range(days),key=lambda i:lines[i]['low'])
-    return dict(days=days,rows=lines,floor=floor,minimum=lines[n]['low'],lowDate=lines[n]['date'],
+    return dict(held=held,days=days,rows=lines,floor=floor,minimum=lines[n]['low'],lowDate=lines[n]['date'],
                 cap=max(0,lines[n]['low']-floor),delta=journal_delta,ending=balance,
                 gap=max(0,floor-lines[n]['low']))
 

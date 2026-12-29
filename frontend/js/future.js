@@ -22,11 +22,11 @@ function button(text,fn){const b=node('button',text);b.type='button';b.onclick=f
 function row(box,...fields){const n=node('div','');n.className='row';for(const x of fields)n.append(typeof x==='string'?node('span',x):x);$(box).append(n)}
 function clear(...ids){ids.forEach(id=>$(id).replaceChildren())}
 function show(page){
- selection=page;
+ selection=page;window.pmCurrent?.('/studio?tab='+page);
  document.querySelectorAll('[data-page]').forEach(x=>x.hidden=x.dataset.page!==page);
  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.tab===page));
  $('title').textContent=({plan:'Plan to payday',calendar:'Cash-flow calendar',inbox:'Activity & reminders',review:'Spending reports',circle:'Household'})[page];
- if(page==='circle')circle('read');
+ if(page==='circle'&&!busy)circle('read');
  window.scrollTo(0,0);
 }
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>show(b.dataset.tab));
@@ -76,7 +76,11 @@ function draw(){
  $('when').min=state.today;
  if(!val('when')||val('when')<state.today||val('when')>=b.payday)$('when').value=state.today;
  clear('chart','legend','breakdown','days','events','saved','log','rows');
- $('commit').hidden=true;
+ if(!p){
+    $('settings').textContent='Set up budget';
+    $('days').append(node('p','Add opening funds and your payday to see the daily forecast.'),button('Set opening funds →',setup));
+  }
+  $('commit').hidden=true;
  $('answer').textContent='';
  const alerts=[];
  if(p){
@@ -87,9 +91,9 @@ function draw(){
   if(p.gap)alerts.push('Protected funds fall short by '+fmt(p.gap)+'.');
   const sum=k=>p.rows.reduce((a,x)=>a+x[k],0);
   const pendingIncome=b.events.filter(e=>e.kind==='pending'&&!e.paused).length;
-  for(const [label,n] of [['Opening funds · '+dateLabel(b.start),b.opening],['Journal adjustment',-p.delta],['Upcoming bills',-sum('bills')],['Remaining essentials',-p.days*b.daily],['Upcoming income and refunds',sum('income')],['Protected buffer and goals',p.floor]])row('breakdown',label,node('b',fmt(n)));
+  for(const [label,n] of [['Opening funds · '+dateLabel(b.start),b.opening],['Journal adjustment',-p.delta],['Upcoming bills',-sum('bills')],['Remaining essentials',-p.days*b.daily],['Upcoming income and refunds',sum('income')],['Buffer and goals',p.floor-p.held],['Active holds',p.held]])row('breakdown',label,node('b',fmt(n)));
   $('breakdown').append(node('p',pendingIncome+' pending income item(s) excluded. Forecast uses the lowest daily balance before credits.'));
-  for(const d of p.rows)row('days',button(dateLabel(d.date),()=>{$('when').value=d.date;recalc();show('plan')}),d.labels.join(', ')||'Essentials',node('b',fmt(d.close)),node('small','Low '+fmt(d.low)));
+  for(const d of p.rows)row('days',button(dateLabel(d.date),()=>location.assign('/discover?date='+d.date+'#ask')),d.labels.join(', ')||'Essentials',node('b',fmt(d.close)),node('small','Low '+fmt(d.low)));
  }else{
   $('ceiling').textContent='Start a plan';$('summary').textContent='Confirm your funds, daily essentials and payday to calculate the limit.';
   $('breakdown').append(button('Set opening funds',setup));
@@ -102,8 +106,9 @@ function draw(){
   if(warning)alerts.push(a.name+' needs review. Current ceiling '+fmt(c.cap)+'.');
   if(active&&a.reminder&&a.reminder<=state.today)alerts.push('Reminder · '+a.name+' '+fmt(a.amount));
   row('saved',a.name+' · '+fmt(a.amount)+' · '+dateLabel(a.date)+' · '+a.status);
+  if(a.status==='reserved')row('saved','Manage this hold in Decision centre');
   if(active){
-   row('saved',warning?'Review budget':c?'Within forecast':'Outside forecast',button('Compare',()=>{$('purchase').value=a.name;$('price').value=a.amount/100;$('when').value=c?a.date:state.today;recalc();show('plan')}),button('Tomorrow',()=>action('snooze',{},a.id)),button('Cancel',()=>action('cancel',{},a.id)))
+   row('saved',warning?'Review budget':c?'Within forecast':'Outside forecast',button('Compare',()=>location.assign('/discover?comparison='+encodeURIComponent(a.id)+'#ask')),button('Tomorrow',()=>action('snooze',{},a.id)),button('Cancel',()=>action('cancel',{},a.id)))
   }
  }
  if(!b.actions.length)$('saved').textContent='Approved comparisons appear here.';
@@ -251,7 +256,7 @@ function circle(op,data={}){
   row('family','Shared targets',fmt(sum('target')));
   row('family','Contributions',fmt(sum('contribution')));
   row('family','Expenses',fmt(sum('expense')));
-  row('family','Equal share per current member (estimate)',fmt(Math.round(sum('expense')/family.members.length)));
+  row('family','Equal shares','Based on membership when posted');
   if(family.role!=='viewer'){
    const f=node('form','');
    f.innerHTML='<input aria-label="Shared label" required id="sharedLabel" placeholder="Shared purchase or goal"><input type="number" min=".01" step=".01" id="sharedAmount" required aria-label="Amount in rupees" placeholder="₹"><select id="sharedKind" aria-label="Shared entry type"><option value="expense">Expense</option><option value="target">Target</option><option value="contribution">Contribution</option></select><button class="primary">Share with members</button>';
@@ -260,9 +265,9 @@ function circle(op,data={}){
   }
   for(const x of family.entries){
    const name=family.members.find(m=>m.member===x.author)?.name||'Former member';
-   row('family',x.label+' · '+x.kind+' · '+name,fmt(x.amount),...(owner||family.me===x.author&&family.role==='editor'?[button('Remove',()=>{if(confirm('Remove this shared entry?'))circle('remove',{number:x.id})})]:[]))
+   row('family',x.label+' · '+x.kind+' · '+name,fmt(x.amount)+(x.kind==='expense'?(x.headcount?' · '+fmt(Math.round(x.amount/x.headcount))+' each / '+x.headcount:' · Historical split unknown'):''),...(owner||family.me===x.author&&family.role==='editor'?[button('Remove',()=>{if(confirm('Remove this shared entry?'))circle('remove',{number:x.id})})]:[]))
   }
  })
 }
-run(async()=>{state=await api('forecast');draw();show('plan')});
+run(async()=>{state=await api('forecast');draw();const page=new URLSearchParams(location.search).get('tab');show(['calendar','inbox','review','circle'].includes(page)?page:'plan')}).then(()=>{if(location.search.includes('setup=1')&&state)setup();if(selection==='circle'&&!family)circle('read')});
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});

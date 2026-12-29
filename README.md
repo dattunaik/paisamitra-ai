@@ -1,3 +1,48 @@
+# PaisaMitra 4.0 · Investor preview
+
+**Can Kabir spend ₹11,000 on a phone before payday?** His lowest projected balance is ₹12,500. Keeping ₹5,000 protected leaves ₹7,500 for a purchase, a ₹3,500 shortfall.
+
+**Developer** Dattu Naik Mudavath · Senior Data Scientist
+
+![Kabir’s fictional payday forecast](docs/Overview4.png)
+
+## Try it on Windows
+
+Extract into a new folder. Python 3.11 and internet for the first dependency installation are required.
+
+```powershell
+.\Start-Demo.cmd
+```
+
+Open the printed local URL in a private window. Under **Young professional**, open **Kabir**. Six isolated fictional profiles each start with 426 purchases across 183 days. Choose Switch demo for a fresh sample. Sample sessions last one hour.
+
+1. Compare the phone at ₹11,000. Change the price to ₹2,000 and save a comparison. The forecast stays at ₹7,500.
+2. Review and confirm the reservation. The new purchase ceiling is ₹5,500. No funds move.
+3. In Ask Mitra, try “Salary 10 days late” and “I spent 500 on petrol”. Only confirm the expense if it belongs in the journal. Local commands use rules and explicit review.
+4. Open **My money** for six months of spending, accounts, income, goals, category budgets, subscriptions and debt balances. Select a group to edit its entries. Reusing a name within a group updates it. Print the visible report to PDF through your browser.
+5. Try **Create a local account** in a fresh browser session. Start a budget, compare a one-off purchase or explore recorded totals without a pay cycle.
+
+![Money overview](docs/Money4.png)
+
+## What counts in a forecast
+
+My money records are user-entered snapshots. They never silently adjust the forecast. Schedule bills and income in Calendar and confirm opening funds in Budget setup. Add a goal to the forecast if it should protect cash. Savings goals retains a single daily coaching target. The monthly chart covers the current partial month and five preceding calendar months.
+
+## Operation and limits
+
+- Bootstrap, HTML, CSS, JavaScript, FastAPI and SQLite. The demo uses a separate exhibition database with external services disabled.
+- For optional Sarvam calls and Razorpay test orders run Start-PaisaMitra.cmd separately. See [configuration notes](docs/LOCAL-3.md). Use fictional details only. No live subscriptions, bank transfers or automatic payments.
+- Run tests with `python -m unittest discover -s tests`. Use the current directory as the project root. Keep .env and private_data outside source control.
+- Hide amounts blurs the current workspace visually only. It is not a security boundary. Use fictional information in presentations.
+- Update-Project.py is optional for a clean modular 2.0 checkout. Back up your local journal first. Standalone previews require no updater.
+
+## Historical documentation
+
+The following notes and screenshots describe earlier builds. Use the current instructions above for this preview.
+The 3.0 decision centre reserves funds across purchases. Legacy 2.0 comparisons remain hypothetical. The following guide documents the earlier workflows.
+
+---
+
 <div align="center">
   <h1>PaisaMitra AI · 2.0 preview</h1>
   <p><strong>Voice-first budgeting for India</strong><br>
