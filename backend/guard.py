@@ -8,6 +8,8 @@ from backend.database import journal
 from contextlib import closing
 
 def install(app):
+    from backend.judge import install_judge
+    consume = install_judge(app)
     buckets=OrderedDict()
 
     @app.exception_handler(RequestValidationError)
@@ -16,7 +18,7 @@ def install(app):
 
     @app.middleware('http')
     async def guard(request,call_next):
-        path=request.url.path
+        path=request.url.path.rstrip("/")
         if request.method=='POST':
             if os.getenv('PM_DISABLE_LIVE')=='1' and path.rstrip('/') in ('/transcribe','/extract','/receipt','/journal/coach'):
                 return JSONResponse({'detail':'Voice, coach and scanning are disabled. Use manual entry.'},503)
@@ -32,16 +34,25 @@ def install(app):
                     if not user:
                         return JSONResponse({'detail':'Please sign in first.'},401)
                     if not granted or user['name'].startswith('sample-'):
-                        if path!='/journal/coach':
-                            return JSONResponse({'detail':'Live services require pilot access.'},403)
-                        try:
-                            body=await request.json()
-                        except ValueError:
-                            return JSONResponse({'detail':'Invalid input.'},422)
-                        if not isinstance(body,dict) or body.get('speak') or body.get('topic')=='ask' or body.get('language') not in ('en-IN','te-IN','hi-IN'):
-                            return JSONResponse({'detail':'Try a local quick answer.'},403)
+                        local = False
+                        if path == '/journal/coach':
+                            try:
+                                body = await request.json()
+                            except ValueError:
+                                return JSONResponse({'detail':'Invalid input.'},422)
+                            local = (isinstance(body,dict) and not body.get('speak')
+                                     and body.get('topic') != 'ask'
+                                     and body.get('language') in ('en-IN','te-IN','hi-IN'))
+                        if not local:
+                            allowed = user['name'].startswith('sample-') and consume(request)
+                            if allowed is None:
+                                return JSONResponse({'detail':'Judge request limit reached. Use local answers.'},429)
+                            if not allowed:
+                                detail = ('Try a local quick answer.' if path == '/journal/coach'
+                                          else 'Live services require pilot access.')
+                                return JSONResponse({'detail':detail},403)
                 now=time.monotonic()
-                sensitive=path in ('/journal/access','/journal/sample','/journal/close')
+                sensitive=path in ('/judge','/journal/access','/journal/sample','/journal/close')
                 key=(request.client.host if request.client else 'local',sensitive)
                 if key not in buckets and len(buckets)>=4096:
                     buckets.popitem(last=False)
@@ -56,6 +67,8 @@ def install(app):
         response.headers.update({'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer',
          'Content-Security-Policy':"default-src 'self'; style-src 'self' 'unsafe-inline'; media-src 'self' data: blob:; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
          'Permissions-Policy':'camera=(), microphone=(self), geolocation=()'})
+        if path == "/judge":
+            response.headers["Referrer-Policy"] = "same-origin"
         if path=="/sandbox":
             response.headers["Content-Security-Policy"]+="; script-src 'self' https://checkout.razorpay.com; frame-src https://*.razorpay.com; connect-src 'self' https://*.razorpay.com; font-src 'self' data:"
         if not path.startswith('/web/'):
